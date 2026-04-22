@@ -22,9 +22,11 @@ def get_db():
 
 
 def selectCat():
-    print("Enter the owner's name, cat's name, or cat's ID")
+    print("Enter the owner's name, cat's name, cat's ID, or 0 to exit")
     choice = input("=> ")
 
+    if choice == '0':
+        return
     try:
         choice = int(choice)
     except:
@@ -32,7 +34,6 @@ def selectCat():
         results = cur.fetchall()
         for result in results:
             print(result)
-
     else:
         print(choice * 2)
 
