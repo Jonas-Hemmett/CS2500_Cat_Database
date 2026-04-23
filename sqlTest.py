@@ -56,7 +56,6 @@ def selectCatMenu():
                 onlyID = False
                 cat = results[0]
             else:
-                print("No cats found")
                 onlyID = False
         else:
             onlyID = False
@@ -65,7 +64,41 @@ def selectCatMenu():
 
     return cat 
 
+def selectOwnerMenu():
+    onlyID = False
+    owner = None
+    while not owner:
+        if onlyID:
+            pass
+        else:
+            print("Please enter the owner's name or ID")
+        
+        choice = input("=> ")
+        
+        if choice == '0':
+            break
+        try:
+            choice = int(choice)
+        except:
+            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
+            results = cur.fetchall()
+
+            if len(results) > 1:
+                onlyID = True
+                for result in results:
+                    print(f"{result[1]}, ID: {result[0]}")
+            elif results:
+                onlyID = False
+                owner = results[0]
+            else:
+                onlyID = False
+        else:
+            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
+            onlyID = False
+            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ?;", (choice,))
+            owner = cur.fetchone()
     
+    return owner
 """
 Shows statistics and graphs based on the weight and diet.
 """
@@ -195,38 +228,7 @@ def addCatMenu():
         except:
             continue
 
-    onlyID = False
-    while True:
-        if onlyID:
-            pass
-        else:
-            print("Please enter the owner's name, owner's ID, or 0 to add a new owner to the database")
-        
-        choice = input("=> ")
-        
-        if choice == '0':
-            break
-        try:
-            choice = int(choice)
-        except:
-            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
-            results = cur.fetchall()
-            
-            if len(results) > 1:
-                onlyID = True
-                for result in results:
-                    print(f"{result[1]}, ID: {result[0]}")
-            elif results:
-                onlyID = False
-                owner = results[0]
-            else:
-                print("No owners found")
-                onlyID = False
-        else:
-            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
-            onlyID = False
-            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ?;", (choice,))
-            owner = cur.fetchone()
+  
             
 
       
