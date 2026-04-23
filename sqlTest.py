@@ -22,20 +22,39 @@ def get_db():
 
 
 def selectCat():
-    print("Enter the owner's name, cat's name, cat's ID, or 0 to exit")
-    choice = input("=> ")
+    onlyID = False
+    
+    cat = None
+    while True:
+        if onlyID:
+            print("Enter the cat's ID or 0 to exit")
+        else:
+            print("Enter the owner's name, cat's name, cat's ID, or 0 to exit")
+        choice = input("=> ")
 
-    if choice == '0':
-        return
-    try:
-        choice = int(choice)
-    except:
-        cur.execute("SELECT Cats.name, Cats.cat_id FROM Owners JOIN CatsOwners ON Owners.owner_id = CatsOwners.owner_id JOIN CATS ON CatsOwners.cat_id = Cats.cat_id WHERE Owners.name = ? UNION SELECT Cats.name FROM Cats WHERE Cats.name = ?;", (choice, choice))
-        results = cur.fetchall()
-        for result in results:
-            print(result)
-    else:
-        print(choice * 2)
+        if choice == '0':
+            return 
+        try:
+            choice = int(choice)
+        except:
+            cur.execute("SELECT Cats.name, Cats.cat_id FROM Owners JOIN CatsOwners ON Owners.owner_id = CatsOwners.owner_id JOIN CATS ON CatsOwners.cat_id = Cats.cat_id WHERE Owners.name = ? UNION SELECT Cats.name, Cats.cat_id FROM Cats WHERE Cats.name = ?;", (choice, choice))
+            results = cur.fetchall()
+            if results:
+                for result in results:
+                    print(f"{result[0]}, ID: {result[1]}")
+                
+                onlyID = True
+            else:
+                print("No cats found")
+                onlyID = False
+        else:
+            onlyID = False
+            cur.execute("SELECT Cats.name, Cats.cat_id FROM Cats WHERE Cats.cat_id = ?;", (choice,))
+            cat = cur.fetchone()
+            if cat:
+                break
+    print(cat)
+
 
     
 """
