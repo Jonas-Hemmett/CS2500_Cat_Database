@@ -195,11 +195,39 @@ def addCatMenu():
         except:
             continue
 
+    onlyID = False
     while True:
-        print("Please enter the owner's name, owner's ID, or 0 to add a new owner to the database")
+        if onlyID:
+            pass
+        else:
+            print("Please enter the owner's name, owner's ID, or 0 to add a new owner to the database")
+        
         choice = input("=> ")
-
-        cur.execute("SELECT Owners.owner_id FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
+        
+        if choice == '0':
+            break
+        try:
+            choice = int(choice)
+        except:
+            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
+            results = cur.fetchall()
+            
+            if len(results) > 1:
+                onlyID = True
+                for result in results:
+                    print(f"{result[1]}, ID: {result[0]}")
+            elif results:
+                onlyID = False
+                owner = results[0]
+            else:
+                print("No owners found")
+                onlyID = False
+        else:
+            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
+            onlyID = False
+            cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ?;", (choice,))
+            owner = cur.fetchone()
+            
 
       
     if choice and choice != '0':
