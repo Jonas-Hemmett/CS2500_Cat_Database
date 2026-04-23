@@ -273,6 +273,11 @@ def addCatMenu():
 
 def addCat(cat, owner_id):
     cur.execute("INSERT INTO Cats VALUES(?, ?, ?, ?, ?, ?)", cat)
+    conn.commit()
+    cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat[0], owner_id))
+
+    with open("CatID.txt", "w") as file:
+        file.write(str(cat[0]))
 
     
 
