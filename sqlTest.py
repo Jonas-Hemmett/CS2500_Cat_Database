@@ -8,6 +8,10 @@ from datetime import datetime
 DB_PATH = "catDatabase"
 
 
+"""
+Opens the database
+returns: Connection to database
+"""
 def get_db():
     conn = sqlite3.connect(DB_PATH + ".db")
     return conn
@@ -48,9 +52,8 @@ def selectCatMenu():
             results = cur.fetchall()
 
             if len(results) > 1:
-                """
-                If there are multiple cats with the same name or multiple cats under the same owner, the user will need to specify the cat based on the ID.
-                """
+                
+                #If there are multiple cats with the same name or multiple cats under the same owner, the user will need to specify the cat based on the ID.
                 onlyID = True
                 for result in results:
                     print(f"{result[1]}, ID: {result[0]}")
@@ -65,7 +68,10 @@ def selectCatMenu():
             cat = cur.fetchone()
 
     return cat 
-
+"""
+Selects an owner based on owner's name or ID.
+Returns: owner data.
+"""
 def selectOwnerMenu():
     onlyID = False
     owner = None
@@ -84,6 +90,8 @@ def selectOwnerMenu():
         except:
             cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
             results = cur.fetchall()
+
+            #If there are multiple owner with the same name, the user will need to specify the cat based on the ID.
 
             if len(results) > 1:
                 onlyID = True
@@ -159,12 +167,13 @@ def viewStatsMenu():
     # End of bar chart.
 
 def addCatMenu():
+    cat_id = None
     name = None
     birthdate = None
     color = None
     breed = None
     weight = None
-    ownerID = None
+    owner_id = None
 
     while True:
         print("Please enter the cat's name")
@@ -230,16 +239,42 @@ def addCatMenu():
         except:
             continue
 
-      
     if choice and choice != '0':
         weight = choice
 
-    newID = None
+    while True:
+        print("Please enter 0 to assign an existing owner, or 1 to add a new owner to the database")
+        choice = input("=> ")
+
+        if choice == '0':
+            choice = selectOwnerMenu()
+
+            if choice:
+                choice = choice[0]
+                break
+        
+        elif choice == '1':
+            choice = addOwnerMenu()
+                
+            if choice:
+                choice = choice[0]
+                break
+
+            print(owner_id)
+
+
+    if choice and choice != '0':
+        owner_id = choice
+        
+
     with open("CatID.csv") as file:
         csvFile = csv.reader(file)
-        newID = int(next(csvFile)[0]) + 1
+        cat_id = int(next(csvFile)[0]) + 1
+
+    return (cat_id, name, birthdate, color, breed, weight)
 
 def addOwnerMenu():
+    owner_id = None
     name = None
     phone_number = None
     
@@ -269,6 +304,7 @@ def addOwnerMenu():
         if not choice.isnumeric():
             continue
 
+        # Allows for a variety of phone number formats.
         if len(choice) == 7:
             choice = "1802" + choice
             break
@@ -277,7 +313,8 @@ def addOwnerMenu():
             break
         elif len(choice) == 11:
             break
-        print(choice)
+    
+    return (owner_id, name, phone_number)
 
 
 
@@ -285,7 +322,5 @@ def addOwnerMenu():
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
-
-    addOwnerMenu()
-    # viewStats()
+    print(addCatMenu())
 
