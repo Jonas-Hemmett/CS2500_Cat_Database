@@ -2,6 +2,9 @@ import sqlite3
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import csv
+from datetime import datetime
+
 DB_PATH = "catDatabase"
 
 
@@ -21,46 +24,52 @@ def get_db():
 # results = cur.fetchall()
 
 
-def selectCat():
+"""
+Selects a cat based on owner's name, cat's name, or cat's ID.
+Returns: cat data.
+"""
+def selectCatMenu():
     onlyID = False
     
     cat = None
-    while True:
+    while not cat:
         if onlyID:
-            print("Enter the cat's ID or 0 to exit")
+            print("Enter the cat's ID")
         else:
-            print("Enter the owner's name, cat's name, cat's ID, or 0 to exit")
+            print("Enter the owner's name, cat's name, cat's ID")
         choice = input("=> ")
 
-        if choice == '0':
-            return 
         try:
             choice = int(choice)
         except:
-            cur.execute("SELECT Cats.name, Cats.cat_id FROM Owners JOIN CatsOwners ON Owners.owner_id = CatsOwners.owner_id JOIN CATS ON CatsOwners.cat_id = Cats.cat_id WHERE Owners.name = ? UNION SELECT Cats.name, Cats.cat_id FROM Cats WHERE Cats.name = ?;", (choice, choice))
+            cur.execute("SELECT Cats.cat_id, Cats.name, Cats.birthdate, Cats.color, Cats.breed, Cats.weight FROM Owners JOIN CatsOwners ON Owners.owner_id = CatsOwners.owner_id JOIN CATS ON CatsOwners.cat_id = Cats.cat_id WHERE Owners.name = ? UNION SELECT * FROM Cats WHERE Cats.name = ?;", (choice, choice))
             results = cur.fetchall()
-            if results:
-                for result in results:
-                    print(f"{result[0]}, ID: {result[1]}")
-                
+
+            if len(results) > 1:
+                """
+                If there are multiple cats with the same name or multiple cats under the same owner, the user will need to specify the cat based on the ID.
+                """
                 onlyID = True
+                for result in results:
+                    print(f"{result[1]}, ID: {result[0]}")
+            elif results:
+                onlyID = False
+                cat = results[0]
             else:
                 print("No cats found")
                 onlyID = False
         else:
             onlyID = False
-            cur.execute("SELECT Cats.name, Cats.cat_id FROM Cats WHERE Cats.cat_id = ?;", (choice,))
+            cur.execute("SELECT * FROM Cats WHERE Cats.cat_id = ?;", (choice,))
             cat = cur.fetchone()
-            if cat:
-                break
-    print(cat)
 
+    return cat 
 
     
 """
 Shows statistics and graphs based on the weight and diet.
 """
-def viewStats():
+def viewStatsMenu():
     cur.execute("SELECT Cats.name, Cats.weight, COUNT(CatsFoods.date) as num_meals FROM Cats LEFT JOIN CatsFoods ON Cats.cat_id = CatsFoods.cat_id GROUP BY Cats.cat_id;")
     results = cur.fetchall()
     cats = []
@@ -114,12 +123,100 @@ def viewStats():
 
     # End of bar chart.
 
+def addCatMenu():
+    name = None
+    birthdate = None
+    color = None
+    breed = None
+    weight = None
+    ownerID = None
 
+    while True:
+        print("Please enter the cat's name")
+        choice = input("=> ")
+
+        if choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
+            break
+    name = choice
+
+    while True:
+        print("Please enter the cat's birthdate, or 0 to skip")
+        choice = input("=> ")
+        
+        if choice == '0':
+            break
+
+        try:
+            if datetime.strptime(choice.strip(), "%d/%m/%Y") <= datetime.today():
+                break
+        except:
+            continue
+
+    if choice and choice != '0':
+        birthdate = choice
+
+
+    while True:
+        print("Please enter the cat's color, or 0 to skip")
+        choice = input("=> ")
+
+        if choice == '0':
+            break
+
+        if choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
+            break
+
+    if choice and choice != '0':
+        color = choice
+
+    while True:
+        print("Please enter the cat's breed, or 0 to skip")
+        choice = input("=> ")
+
+        if choice == '0':
+            break
+
+        if choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
+            break
+
+    if choice and choice != '0':
+        breed = choice
+
+    while True:
+        print("Please enter the cat's weight, or 0 to skip")
+        choice = input("=> ")
+
+        if choice == '0':
+            break
+
+        try:
+            choice = float(choice)
+            break
+        except:
+            continue
+
+    while True:
+        print("Please enter the owner's name, owner's ID, or 0 to add a new owner to the database")
+        choice = input("=> ")
+
+        cur.execute("SELECT Owners.owner_id FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
+
+      
+    if choice and choice != '0':
+        weight = choice
+
+    newID = None
+    with open("CatID.csv") as file:
+        csvFile = csv.reader(file)
+        newID = int(next(csvFile)[0]) + 1
+
+ 
 
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
 
-    selectCat()
+    addCatMenu()
+    selectCatMenu()
     # viewStats()
 
