@@ -2,7 +2,6 @@ import sqlite3
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import csv
 from datetime import datetime
 
 DB_PATH = "catDatabase"
@@ -267,11 +266,16 @@ def addCatMenu():
         owner_id = choice
         
 
-    with open("CatID.csv") as file:
-        csvFile = csv.reader(file)
-        cat_id = int(next(csvFile)[0]) + 1
+    with open("CatID.txt", 'r') as file:
+        cat_id = int(file.readline()) + 1
 
     return (cat_id, name, birthdate, color, breed, weight)
+
+def addCat(cat):
+    cur.execute("INSERT INTO Cats VALUES(?, ?, ?, ?, ?, ?)", cat)
+
+    
+
 
 def addOwnerMenu():
     owner_id = None
@@ -313,7 +317,8 @@ def addOwnerMenu():
             break
         elif len(choice) == 11:
             break
-    
+    with open("OwnerID.txt", 'r') as file:
+        owner_id = int(file.readline()) + 1
     return (owner_id, name, phone_number)
 
 
