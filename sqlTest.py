@@ -230,9 +230,6 @@ def addCatMenu():
         except:
             continue
 
-  
-            
-
       
     if choice and choice != '0':
         weight = choice
@@ -242,13 +239,53 @@ def addCatMenu():
         csvFile = csv.reader(file)
         newID = int(next(csvFile)[0]) + 1
 
- 
+def addOwnerMenu():
+    name = None
+    phone_number = None
+    
+    while True:
+        print("Please enter the owner's first name")
+        choice = input("=> ")
 
+        if choice.replace("-", "").replace("'", "").isalpha() and len(choice) <= 20:
+            break
+    name = choice
+
+    while True:
+        print("Please enter the owner's last name")
+        choice = input("=> ")
+
+        if choice.replace("-", "").replace("'", "").isalpha() and len(choice) <= 20:
+            break
+
+    name += " " + choice
+
+    while True:
+        print("Please enter the owner's phone number")
+        choice = input("=> ")
+        
+        choice = choice.replace("-", "").replace("'", "").replace("(", "").replace(")","")
+        
+        if not choice.isnumeric():
+            continue
+
+        if len(choice) == 7:
+            choice = "1802" + choice
+            break
+        elif len(choice) == 10:
+            choice = "1" + choice
+            break
+        elif len(choice) == 11:
+            break
+        print(choice)
+
+
+
+    print(name) 
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
 
-    addCatMenu()
-    selectCatMenu()
+    addOwnerMenu()
     # viewStats()
 
