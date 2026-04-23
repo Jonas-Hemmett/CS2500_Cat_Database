@@ -271,7 +271,7 @@ def addCatMenu():
 
     return (cat_id, name, birthdate, color, breed, weight)
 
-def addCat(cat):
+def addCat(cat, owner_id):
     cur.execute("INSERT INTO Cats VALUES(?, ?, ?, ?, ?, ?)", cat)
 
     
@@ -322,8 +322,12 @@ def addOwnerMenu():
     return (owner_id, name, phone_number)
 
 
+def addOwner(owner):
+    cur.execute("INSERT INTO Owners VALUES(?, ?, ?)", owner)
 
-    print(name) 
+    with open("OwnerID.txt", "w") as file:
+        file.write(owner[0])
+
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
