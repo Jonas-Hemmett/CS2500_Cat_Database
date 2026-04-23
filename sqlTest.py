@@ -317,6 +317,9 @@ def addOwnerMenu():
             break
         elif len(choice) == 11:
             break
+
+    phone_number = choice
+
     with open("OwnerID.txt", 'r') as file:
         owner_id = int(file.readline()) + 1
     return (owner_id, name, phone_number)
@@ -324,12 +327,18 @@ def addOwnerMenu():
 
 def addOwner(owner):
     cur.execute("INSERT INTO Owners VALUES(?, ?, ?)", owner)
+    conn.commit()
 
     with open("OwnerID.txt", "w") as file:
-        file.write(owner[0])
+        file.write(str(owner[0]))
 
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
-    print(addCatMenu())
+    owner = addOwnerMenu()
+    print(owner)
+    addOwner(owner)
+    cur.execute("SELECT * FROM Owners;")
+    a = cur.fetchall()
 
+    print(a)
