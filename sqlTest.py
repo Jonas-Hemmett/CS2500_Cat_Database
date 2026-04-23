@@ -36,9 +36,11 @@ def selectCatMenu():
         if onlyID:
             print("Enter the cat's ID")
         else:
-            print("Enter the owner's name, cat's name, cat's ID")
+            print("Enter the owner's name, cat's name, cat's ID, or 0 to exit")
         choice = input("=> ")
 
+        if choice == '0':
+            return
         try:
             choice = int(choice)
         except:
@@ -71,7 +73,7 @@ def selectOwnerMenu():
         if onlyID:
             pass
         else:
-            print("Please enter the owner's name or ID")
+            print("Please enter the owner's name, ID, or 0 to exit")
         
         choice = input("=> ")
         
