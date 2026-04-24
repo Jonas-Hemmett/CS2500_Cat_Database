@@ -207,7 +207,6 @@ def addCatMenu():
 
             print(owner_id)
 
-
     if choice and choice != '0':
         owner_id = choice
         
@@ -225,7 +224,27 @@ def addCat(cat, owner_id):
 
     with open("CatID.txt", "w") as file:
         file.write(str(cat[0]))
+
+def feedCatMenu():
+    cat = selectCatMenu()
+    viewFoodMenu()
+    food = selectFoodMenu()
     
+    date = None
+    while True:
+        print("Enter the date of the meal, or 0 to use today's date")
+        choice = input("=> ")
+
+        if choice == '0':
+            feedCat(cat, food)
+
+        try:
+            if datetime.strptime(choice.strip(), "%d/%m/%Y") <= datetime.today():
+                feedCat(cat, food, choice)
+                break
+        except:
+            continue
+
 def feedCat(cat, food, date = datetime.today().strftime("%d/%m/%Y")):
     cur.execute("INSERT INTO CatsFoods VALUES(?, ?, ?);", (cat[0], food[0], date))
 
