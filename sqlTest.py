@@ -135,7 +135,7 @@ def addCatMenu():
             break
 
         try:
-            if datetime.strptime(choice.strip(), "%d/%m/%Y") <= datetime.today():
+            if datetime.strptime(choice.strip(), "%m/%d/%Y") <= datetime.today():
                 break
         except:
             continue
@@ -230,22 +230,22 @@ def feedCatMenu():
     viewFoodMenu()
     food = selectFoodMenu()
     
-    date = None
     while True:
         print("Enter the date of the meal, or 0 to use today's date")
         choice = input("=> ")
 
         if choice == '0':
             feedCat(cat, food)
+            break
 
         try:
-            if datetime.strptime(choice.strip(), "%d/%m/%Y") <= datetime.today():
+            if datetime.strptime(choice.strip(), "%m/%d/%Y") <= datetime.today():
                 feedCat(cat, food, choice)
                 break
         except:
             continue
 
-def feedCat(cat, food, date = datetime.today().strftime("%d/%m/%Y")):
+def feedCat(cat, food, date = datetime.today().strftime("%m/%d/%Y")):
     cur.execute("INSERT INTO CatsFoods VALUES(?, ?, ?);", (cat[0], food[0], date))
 
 def addOwnerMenu():
@@ -407,8 +407,11 @@ def selectFoodMenu():
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
-    viewFoodMenu()
-    print(selectFoodMenu())
+    feedCatMenu()
+    cur.execute("SELECT * FROM CatsFoods;")
+    results = cur.fetchall()
+    for result in results:
+        print(result)  
 
     # cat = addCatMenu()
     # print(cat)
