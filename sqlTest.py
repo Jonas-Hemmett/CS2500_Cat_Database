@@ -341,6 +341,14 @@ def viewStatsMenu():
 
     # End of bar chart.
 
+def viewFoodMenu():   
+    print("Foods Available:")
+    cur.execute("SELECT * FROM Foods;")         
+    results = cur.fetchall()
+
+    for result in results:
+        print(f"{result[1]}, ID: {result[0]}")
+
 def selectFoodMenu():
     onlyID = False
     
@@ -380,7 +388,9 @@ def selectFoodMenu():
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
-    print(datetime.today().strftime("%d/%m/%Y"))
+    viewFoodMenu()
+    print(selectFoodMenu())
+
     # cat = addCatMenu()
     # print(cat)
     # addCat(cat[0], cat[1])
