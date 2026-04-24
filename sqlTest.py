@@ -225,29 +225,6 @@ def addCat(cat, owner_id):
     with open("CatID.txt", "w") as file:
         file.write(str(cat[0]))
 
-def feedCatMenu():
-    cat = selectCatMenu()
-    viewFoodMenu()
-    food = selectFoodMenu()
-    
-    while True:
-        print("Enter the date of the meal, or 0 to use today's date")
-        choice = input("=> ")
-
-        if choice == '0':
-            feedCat(cat, food)
-            break
-
-        try:
-            if datetime.strptime(choice.strip(), "%m/%d/%Y") <= datetime.today():
-                feedCat(cat, food, choice)
-                break
-        except:
-            continue
-
-def feedCat(cat, food, date = datetime.today().strftime("%m/%d/%Y")):
-    cur.execute("INSERT INTO CatsFoods VALUES(?, ?, ?);", (cat[0], food[0], date))
-
 def addOwnerMenu():
     owner_id = None
     name = None
@@ -302,6 +279,76 @@ def addOwner(owner):
 
     with open("OwnerID.txt", "w") as file:
         file.write(str(owner[0]))
+
+
+def viewFoodMenu():   
+    print("Foods Available:")
+    cur.execute("SELECT * FROM Foods;")         
+    results = cur.fetchall()
+
+    for result in results:
+        print(f"{result[1]}, ID: {result[0]}")
+
+def selectFoodMenu():
+    onlyID = False
+    
+    food = None
+    while not food:
+        if onlyID:
+            print("Enter the food's ID")
+        else:
+            print("Enter the foods name, ID, or 0 to exit")
+        choice = input("=> ")
+
+        if choice == '0':
+            return
+        try:
+            choice = int(choice)
+        except:
+            cur.execute("SELECT * FROM Foods WHERE Foods.name = ?", (choice,))
+            results = cur.fetchall()
+
+            if len(results) > 1:
+                
+                #If there are multiple foods with the same name, the user will need to specify the food based on the ID.
+                onlyID = True
+                for result in results:
+                    print(f"{result[1]}, ID: {result[0]}")
+            elif results:
+                onlyID = False
+                food = results[0]
+            else:
+                onlyID = False
+        else:
+            onlyID = False
+            cur.execute("SELECT * FROM Foods WHERE Foods.food_id = ?;", (choice,))
+            food = cur.fetchone()
+
+    return food
+
+
+def feedCatMenu():
+    cat = selectCatMenu()
+    viewFoodMenu()
+    food = selectFoodMenu()
+    
+    while True:
+        print("Enter the date of the meal, or 0 to use today's date")
+        choice = input("=> ")
+
+        if choice == '0':
+            feedCat(cat, food)
+            break
+
+        try:
+            if datetime.strptime(choice.strip(), "%m/%d/%Y") <= datetime.today():
+                feedCat(cat, food, choice)
+                break
+        except:
+            continue
+
+def feedCat(cat, food, date = datetime.today().strftime("%m/%d/%Y")):
+    cur.execute("INSERT INTO CatsFoods VALUES(?, ?, ?);", (cat[0], food[0], date))
 
 """
 Shows statistics and graphs based on the weight and diet.
@@ -360,50 +407,6 @@ def viewStatsMenu():
 
     # End of bar chart.
 
-def viewFoodMenu():   
-    print("Foods Available:")
-    cur.execute("SELECT * FROM Foods;")         
-    results = cur.fetchall()
-
-    for result in results:
-        print(f"{result[1]}, ID: {result[0]}")
-
-def selectFoodMenu():
-    onlyID = False
-    
-    food = None
-    while not food:
-        if onlyID:
-            print("Enter the food's ID")
-        else:
-            print("Enter the foods name, ID, or 0 to exit")
-        choice = input("=> ")
-
-        if choice == '0':
-            return
-        try:
-            choice = int(choice)
-        except:
-            cur.execute("SELECT * FROM Foods WHERE Foods.name = ?", (choice,))
-            results = cur.fetchall()
-
-            if len(results) > 1:
-                
-                #If there are multiple foods with the same name, the user will need to specify the food based on the ID.
-                onlyID = True
-                for result in results:
-                    print(f"{result[1]}, ID: {result[0]}")
-            elif results:
-                onlyID = False
-                food = results[0]
-            else:
-                onlyID = False
-        else:
-            onlyID = False
-            cur.execute("SELECT * FROM Foods WHERE Foods.food_id = ?;", (choice,))
-            food = cur.fetchone()
-
-    return food 
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
