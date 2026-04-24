@@ -276,12 +276,13 @@ def addCat(cat, owner_id):
     cur.execute("INSERT INTO Cats VALUES(?, ?, ?, ?, ?, ?)", cat)
     conn.commit()
     cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat[0], owner_id))
+    conn.commit()
 
     with open("CatID.txt", "w") as file:
         file.write(str(cat[0]))
-
     
-
+def feedCat(cat, food, date = datetime.today().strftime("%d/%m/%Y")):
+    cur.execute("INSERT INTO CatsFoods VALUES(?, ?, ?);", (cat[0], food[0], date))
 
 def addOwnerMenu():
     owner_id = None
@@ -341,10 +342,11 @@ def addOwner(owner):
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
-    cat = addCatMenu()
-    print(cat)
-    addCat(cat[0], cat[1])
-    cur.execute("SELECT * FROM cats;")
-    a = cur.fetchall()
+    print(datetime.today().strftime("%d/%m/%Y"))
+    # cat = addCatMenu()
+    # print(cat)
+    # addCat(cat[0], cat[1])
+    # cur.execute("SELECT * FROM cats;")
+    # a = cur.fetchall()
 
-    print(a)
+    # print(a)
