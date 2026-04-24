@@ -256,6 +256,7 @@ def addCatMenu():
             choice = addOwnerMenu()
                 
             if choice:
+                addOwner(choice)
                 choice = choice[0]
                 break
 
@@ -269,7 +270,7 @@ def addCatMenu():
     with open("CatID.txt", 'r') as file:
         cat_id = int(file.readline()) + 1
 
-    return (cat_id, name, birthdate, color, breed, weight)
+    return ((cat_id, name, birthdate, color, breed, weight), owner_id)
 
 def addCat(cat, owner_id):
     cur.execute("INSERT INTO Cats VALUES(?, ?, ?, ?, ?, ?)", cat)
@@ -340,10 +341,10 @@ def addOwner(owner):
 if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
-    owner = addOwnerMenu()
-    print(owner)
-    addOwner(owner)
-    cur.execute("SELECT * FROM Owners;")
+    cat = addCatMenu()
+    print(cat)
+    addCat(cat[0], cat[1])
+    cur.execute("SELECT * FROM cats;")
     a = cur.fetchall()
 
     print(a)
