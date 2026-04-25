@@ -274,6 +274,13 @@ def updateCatMenu():
             print(f"{owner[1]}, ID: {owner[0]}")
         choice = 'ownerAdd'
         choice2 = selectOwnerMenu()
+
+        exists = cur.execute("SELECT * FROM CatsOwners where cat_id = ? and owner_id = ?", (cat[0], choice2[0]))
+
+        if exists:
+            print("Owner already added!")
+            return
+
     
     elif choice == '4':
         owners = cur.execute("SELECT Owners.owner_id, name FROM OWNERS Join CatsOwners on Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?", (cat[0],))
