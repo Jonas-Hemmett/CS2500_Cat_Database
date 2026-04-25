@@ -301,8 +301,6 @@ def updateCatMenu():
     return(cat, choice, choice2)
     
 
-
-
 def updateCat(cat, field, value):
     if field in ('name', 'weight'):
         cur.execute(f"UPDATE Cats SET {field} = ? WHERE Cats.cat_id = ?;", (value, cat[0]))
@@ -395,7 +393,9 @@ def addOwner(owner):
     with open("OwnerID.txt", "w") as file:
         file.write(str(owner[0]))
 
-
+def deleteOwnerMenu():
+    # Makes sure owner can be deleted
+    # SELECT * FROM CatsOwners NATURAL JOIN (SELECT cat_id, COUNT(owner_id) as num_owners FROM CatsOwners GROUP BY cat_id) WHERE owner_id = 101 ORDER BY num_owners DESC LIMIT 1;
 def viewFoodMenu():   
     print("Foods Available:")
     cur.execute("SELECT * FROM Foods;")         
