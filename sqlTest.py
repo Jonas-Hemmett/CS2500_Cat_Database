@@ -78,7 +78,7 @@ def selectOwnerMenu():
         if onlyID:
             pass
         else:
-            print("Please enter the owner's name, ID, or 0 to exit")
+            print("Enter the owner's name, ID, or 0 to exit")
         
         choice = input("=> ")
         
@@ -120,7 +120,7 @@ def addCatMenu():
     owner_id = None
 
     while True:
-        print("Please enter the cat's name")
+        print("Enter the cat's name")
         choice = input("=> ")
 
         if choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
@@ -128,7 +128,7 @@ def addCatMenu():
     name = choice
 
     while True:
-        print("Please enter the cat's birthdate, or 0 to skip")
+        print("Enter the cat's birthdate, or 0 to skip")
         choice = input("=> ")
         
         if choice == '0':
@@ -145,7 +145,7 @@ def addCatMenu():
 
 
     while True:
-        print("Please enter the cat's color, or 0 to skip")
+        print("Enter the cat's color, or 0 to skip")
         choice = input("=> ")
 
         if choice == '0':
@@ -158,7 +158,7 @@ def addCatMenu():
         color = choice
 
     while True:
-        print("Please enter the cat's breed, or 0 to skip")
+        print("Enter the cat's breed, or 0 to skip")
         choice = input("=> ")
 
         if choice == '0':
@@ -171,7 +171,7 @@ def addCatMenu():
         breed = choice
 
     while True:
-        print("Please enter the cat's weight, or 0 to skip")
+        print("Enter the cat's weight, or 0 to skip")
         choice = input("=> ")
 
         if choice == '0':
@@ -179,7 +179,8 @@ def addCatMenu():
 
         try:
             choice = float(choice)
-            break
+            if choice > 0:
+                break
         except:
             continue
 
@@ -187,7 +188,7 @@ def addCatMenu():
         weight = choice
 
     while True:
-        print("Please enter 0 to assign an existing owner, or 1 to add a new owner to the database")
+        print("Enter 0 to assign an existing owner, or 1 to add a new owner to the database")
         choice = input("=> ")
 
         if choice == '0':
@@ -225,13 +226,61 @@ def addCat(cat, owner_id):
     with open("CatID.txt", "w") as file:
         file.write(str(cat[0]))
 
+def updateCatMenu():
+    cat = selectCatMenu()
+    print("What would you like to update?")
+    print("Enter 1 to update name, 2 to update weight, or 0 to exit")
+
+    choice = None
+    while choice not in ('1', '2', '0'):
+        choice = input("=> ")
+    
+    
+
+    if choice == '1':
+        choice = 'name'
+
+        while True:
+            print("Enter the cat's name")
+            choice2 = input("=> ")
+
+            if choice2.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
+                break
+          
+    elif choice == '2':
+        choice = 'weight'
+        choice2 = None
+
+        while True:
+            print("Enter the cat's weight, or 0 to leave blank")
+            choice2 = input("=> ")
+
+            if choice2 == '0':
+                break
+
+            try:
+                choice2 = float(choice2)
+                if choice2 > 0:
+                    break
+            except:
+                continue
+    
+    elif choice == '0':
+        return
+    
+    updateCat(cat, choice, choice2)
+    
+
+def updateCat(cat, field, value):
+    cur.execute(f"UPDATE Cats SET Cats.{field} = ? WHERE Cats.cat_id = ?;", (value, cat[0]))
+    conn.commit()
 def addOwnerMenu():
     owner_id = None
     name = None
     phone_number = None
     
     while True:
-        print("Please enter the owner's first name")
+        print("Enter the owner's first name")
         choice = input("=> ")
 
         if choice.replace("-", "").replace("'", "").isalpha() and len(choice) <= 20:
@@ -239,7 +288,7 @@ def addOwnerMenu():
     name = choice
 
     while True:
-        print("Please enter the owner's last name")
+        print("Enter the owner's last name")
         choice = input("=> ")
 
         if choice.replace("-", "").replace("'", "").isalpha() and len(choice) <= 20:
@@ -248,7 +297,7 @@ def addOwnerMenu():
     name += " " + choice
 
     while True:
-        print("Please enter the owner's phone number")
+        print("Enter the owner's phone number")
         choice = input("=> ")
         
         choice = choice.replace("-", "").replace("'", "").replace("(", "").replace(")","")
