@@ -234,7 +234,7 @@ def updateCatMenu():
     print("Enter 1 to update name, 2 to update weight, 3 to add an owner, 4 to remove an owner, or 0 to exit")
 
     choice = None
-    while choice not in ('1', '2', '0'):
+    while choice not in ('1', '2', '3', '4', '0'):
         choice = input("=> ")
     
     
@@ -269,12 +269,25 @@ def updateCatMenu():
 
         
     elif choice == '3':
+        owners = cur.execute("SELECT Owners.owner_id, name FROM OWNERS Join CatsOwners on Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?", (cat[0],))
+        for owner in owners:
+            print(f"{owner[1]}, ID: {owner[0]}")
         choice = 'ownerAdd'
         choice2 = selectOwnerMenu()
     
     elif choice == '4':
-        choice = 'ownerRemove'
-        choice2 = selectOwnerMenu()
+        owners = cur.execute("SELECT Owners.owner_id, name FROM OWNERS Join CatsOwners on Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?", (cat[0],))
+        counter = 0
+        for owner in owners:
+            print(f"{owner[1]}, ID: {owner[0]}")
+            counter += 1
+        
+        if counter > 1:
+            choice = 'ownerRemove'
+            choice2 = selectOwnerMenu()
+        else:
+            print("Atleast 1 owner is required!")
+            return
     elif choice == '0':
         return
     
@@ -301,8 +314,6 @@ def updateCat(cat, field, value):
         if len(exists) > 1:
             cur.execute("DELETE FROM CatsOwners WHERE cat_id = ? AND owner_id = ?)", (cat[0], value[0]))
             conn.commit()
-        else:
-            print("Atleast 1 owner is required!")
 
 def deleteCatMenu():
     cat = selectCatMenu()
@@ -508,9 +519,8 @@ if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
 
-    print("Open")
-    addCatMenu()
-    cur.execute("SELECT * FROM Cats;")
+    x = updateCatMenu()
+    print(x)
     a = cur.fetchall()
 
     print(a)
