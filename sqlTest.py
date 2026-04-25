@@ -226,6 +226,8 @@ def addCat(cat, owner_id):
     with open("CatID.txt", "w") as file:
         file.write(str(cat[0]))
 
+# TODO, Verify owner owns cat
+
 def updateCatMenu():
     cat = selectCatMenu()
     print("What would you like to update?")
@@ -276,8 +278,10 @@ def updateCatMenu():
     elif choice == '0':
         return
     
-    updateCat(cat, choice, choice2)
+    return(cat, choice, choice2)
     
+
+
 
 def updateCat(cat, field, value):
     if field in ('name', 'weight'):
@@ -308,7 +312,8 @@ def deleteCatMenu():
         choice = input("=>")
 
     if choice == '1':
-        deleteCat(cat)
+        return cat
+    return None
 
 def deleteCat(cat):
     cur.execute("DELETE FROM CatsFoods WHERE cat_id = ?", (cat[0],))
@@ -504,8 +509,14 @@ if __name__ == "__main__":
     cur = conn.cursor()
 
     print("Open")
-    updateCatMenu()
-    cur.execute("SELECT * FROM cats;")
+    addCatMenu()
+    cur.execute("SELECT * FROM Cats;")
+    a = cur.fetchall()
+
+    print(a)
+
+
+    cur.execute("SELECT * FROM CatsOwners;")
     a = cur.fetchall()
 
     print(a)
