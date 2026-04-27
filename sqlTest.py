@@ -5,7 +5,7 @@ import pandas as pd
 from datetime import datetime
 
 DB_PATH = "catDatabase"
-
+DEBUG_MODE = True
 
 """
 Opens the database
@@ -329,10 +329,8 @@ def updateCatMenu():
     
 
 def updateCat(cat, field, value):
-    if field in ('name', 'weight'):
-        cur.execute(f"UPDATE Cats SET {field} = ? WHERE Cats.cat_id = ?;", (value, cat[0]))
-        conn.commit()
-    elif field == 'ownerAdd':
+
+    if field == 'ownerAdd':
         exists = cur.execute("SELECT * FROM CatsOwners where cat_id = ? and owner_id = ?", (cat[0], value[0]))
 
         if not exists:
@@ -346,7 +344,10 @@ def updateCat(cat, field, value):
         if len(exists) > 1:
             cur.execute("DELETE FROM CatsOwners WHERE cat_id = ? AND owner_id = ?)", (cat[0], value[0]))
             conn.commit()
-
+    else:
+        cur.execute(f"UPDATE Cats SET {field} = ? WHERE Cats.cat_id = ?;", (value, cat[0]))
+        conn.commit()
+        
 def deleteCatMenu():
     cat = selectCatMenu()
     choice = None
@@ -370,6 +371,42 @@ def deleteCat(cat):
     cur.execute("DELETE FROM Cats WHERE cat_id = ?", (cat[0],))
     conn.commit
 
+
+def catProfileMenu():
+    pass
+
+def catMenu():
+    while True:
+        print("Enter 1 view a cat's profile, 2 to add new cat, 3 to update a cat's info, 4 to delete a cat, or 0 to exit")
+        choice = input("=> ")
+
+        if choice == '1':
+            catProfileMenu()
+        elif choice == '2':
+            temp = addCatMenu()
+
+            if DEBUG_MODE:
+                print(temp)
+            else:
+                addCat(temp[0], temp[1])
+        elif choice == '3':
+            temp = updateCatMenu()
+
+            if DEBUG_MODE:
+                print(temp)
+            else:
+                updateCat(temp[0], temp[1], temp[2])
+        elif choice == '4':
+            temp = deleteCatMenu()
+
+            if DEBUG_MODE:
+                print(temp)
+            else:
+                deleteCat(temp)
+        elif choice == '0':
+            break
+        else:
+            print("Invalid input!")
 
 def addOwnerMenu():
     owner_id = None
@@ -579,8 +616,11 @@ if __name__ == "__main__":
         print("Enter 1 to open the cat menu, 2 to open the owner menu, or 0 to exit")
         choice = input("=> ")
     
+        
         if choice == '0':
            break
+        else:
+            print("Invalid input!")
     x = updateCatMenu()
     print(x)
     a = cur.fetchall()
