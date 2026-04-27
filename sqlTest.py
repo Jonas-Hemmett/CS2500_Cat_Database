@@ -776,11 +776,11 @@ def viewStatsMenu():
 
     print(f"The average weight of a cat is {sum(cats_data['Weight']) / len(cats_data['Weight']):.2f} pounds")
     df = pd.DataFrame(cats_data)
-    print(f"The average number of meals eaten at the daycare is {sum(cats_data['Number of Meals']) / len(cats_data['Number of Meals']):.2f}")
+    print(f"The average number of meals eaten at the daycare is {sum(cats_data['Number of Meals']) / len(cats_data['Number of Meals']):.2f}.")
     df = pd.DataFrame(cats_data)
     correlation = df['Weight'].corr(df['Number of Meals'])
     
-    print(f"The correlation between a cat's weight and the number of meals they've eaten at the daycare is {correlation:.2f
+    print(f"The correlation between a cat's weight and the number of meals they've eaten at the daycare is {correlation:.2f}")
 
     # I used this to create the grouped bar chart: https://matplotlib.org/stable/gallery/lines_bars_and_markers/barchart.html.
 
