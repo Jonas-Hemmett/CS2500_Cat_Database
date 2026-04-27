@@ -528,7 +528,7 @@ def updateOwnerMenu():
     if not owner:
         return
     print("What would you like to update?")
-    print("Enter 1 to update name, 2 to update phone number, or 0 to exit. Note, Adding or removing cats can be done through the cat's menu")
+    print("Enter 1 to update name, 2 to update phone number, or 0 to exit. Note, Adding or removing cats can be done through the cat's menu.")
 
     choice = None
     choice2 = None
@@ -550,7 +550,7 @@ def updateOwnerMenu():
         choice = 'phone_number'
         while True:
             print("Enter the owner's phone number")
-            2 = input("=> ")
+            choice2 = input("=> ")
             
             choice2 = choice2.replace("-", "").replace("'", "").replace("(", "").replace(")","")
             
@@ -804,9 +804,7 @@ if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
 
-    ownerProfileMenu()
-    deleteOwnerMenu()
-    catMainMenu()
+    updateOwnerMenu()
 
     # while True:
     #     print("What would you like to do?")
