@@ -765,17 +765,14 @@ def viewStatsMenu():
         'Weight': [],
         'Number of Meals': []
     }
-
     for result in results:
         if result[1] != 0:
             cats.append(result[0])
-            cats_data['Weight'].append(result[1])
-            cats_data['Number of Meals'].append(result[2])
-
+            cats_data['Weight'].append(result[1] if result[1] else 0)
+            cats_data['Number of Meals'].append(result[2] if result[2] else 0)
     graph_height = 5
     for attribute in cats_data:
-        if max(cats_data[attribute]) > graph_height:
-            graph_height = max(cats_data[attribute])
+            graph_height = max(graph_height, max(cats_data[attribute]))
 
     print(f"The average weight of a cat is {sum(cats_data['Weight']) / len(cats_data['Weight']):.2f} pounds.")
     df = pd.DataFrame(cats_data)
@@ -817,13 +814,15 @@ if __name__ == "__main__":
 
     while True:
         print("What would you like to do?")
-        print("Enter 1 to open the cat menu, 2 to open the owner menu, or 0 to close the program")
+        print("Enter 1 to open the cat menu, 2 to open the owner menu, 3 to view cat statistics, or 0 to close the program")
         choice = input("=> ")
     
         if choice == '1':
             catMainMenu()
-        elif choice == '1':
+        elif choice == '2':
             ownerMainMenu()
+        elif choice == '3':
+            viewStatsMenu()
         elif choice == '0':
            break
         else:
