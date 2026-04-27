@@ -176,10 +176,10 @@ def addCatMenu():
                 
             if choice:
                 if TESTING_MODE:
+                    choice = choice[0]
                     print(choice)
                 else:
-                    addOwner(choice)
-                choice = choice[0]
+                    choice = addOwner(choice)
                 break
             else:
                 print("Invalid input!")
@@ -187,8 +187,11 @@ def addCatMenu():
 
         else:
             print("Invalid input!")
+
     if choice and choice != '0':
-        owner_id = choice
+        if TESTING_MODE:
+            owner_id = choice
+        
         
     if TESTING_MODE:
         cur.execute("SELECT cat_id FROM Cats ORDER BY cat_id DESC LIMIT 1;")
@@ -539,8 +542,8 @@ def addOwner(owner):
     cur.execute("SELECT owner_id FROM Owners ORDER BY owner_id DESC LIMIT 1;")
     owner_id = cur.fetchone()[0]
     cur.execute("SELECT * FROM Owners WHERE owner_id = ?", (owner_id,))
-    cat = cur.fetchone()
-    return cat
+    owner = cur.fetchone()
+    return owner
 
 
 def updateOwnerMenu(owner):
