@@ -425,7 +425,7 @@ def catProfileMenu():
 
 def catMainMenu():
     while True:
-        print("Enter 1 view a cat's profile, 2 to add a new cat, 3 to update a cat's info, 4 to delete a cat, or 0 to exit")
+        print("Enter 1 view a cat's profile, 2 to add a new cat, 3 to update a cat's info, 4 to delete a cat, 5 to feed a cat, or 0 to exit")
         choice = input("=> ")
 
         if choice == '1':
@@ -455,6 +455,14 @@ def catMainMenu():
                     print(temp)
                 else:
                     deleteCat(temp)
+        elif choice == '5':
+            temp = feedCatMenu()
+
+            if temp:
+                if TESTING_MODE:
+                    print(temp)
+                else:
+                    feedCat(temp[0], temp[1], temp[2])
         elif choice == '0':
             break
         else:
@@ -733,19 +741,17 @@ def feedCatMenu():
         choice = input("=> ")
 
         if choice == '0':
-            feedCat(cat, food)
-            break
+            return(cat, food, datetime.today().strftime("%m/%d/%Y"))
 
         try:
             if datetime.strptime(choice.strip(), "%m/%d/%Y") <= datetime.today():
-                feedCat(cat, food, choice)
-                break
+                return (cat, food, choice)
             else:
                 print("Invalid input!")
         except:
             print("Invalid input!")
 
-def feedCat(cat, food, date = datetime.today().strftime("%m/%d/%Y")):
+def feedCat(cat, food, date):
     cur.execute("INSERT INTO CatsFoods VALUES(?, ?, ?);", (cat[0], food[0], date))
 
 """
