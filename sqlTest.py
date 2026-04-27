@@ -176,7 +176,6 @@ def addCatMenu():
                 
             if choice:
                 if TESTING_MODE:
-                    choice = choice[0]
                     print(choice)
                 else:
                     choice = addOwner(choice)
@@ -189,8 +188,7 @@ def addCatMenu():
             print("Invalid input!")
 
     if choice and choice != '0':
-        if TESTING_MODE:
-            owner_id = choice
+        owner_id = choice
         
         
     if TESTING_MODE:
@@ -198,12 +196,12 @@ def addCatMenu():
         cat_id = cur.fetchone()[0] + 1
     return ((cat_id, name, birthdate, color, breed, weight), owner_id)
 
-def addCat(cat, owner_id):
+def addCat(cat, owner):
     cur.execute("INSERT INTO Cats (name, birthdate, color, breed, weight) VALUES(?, ?, ?, ?, ?)", cat[1:])
     conn.commit()
     cur.execute("SELECT cat_id FROM Cats ORDER BY cat_id DESC LIMIT 1;")
     cat_id = cur.fetchone()[0]
-    cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat_id, owner_id))
+    cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat_id, owner[0]))
     conn.commit()
     cur.execute("SELECT * FROM Cats WHERE cat_id = ?", (cat_id,))
     cat = cur.fetchone()
