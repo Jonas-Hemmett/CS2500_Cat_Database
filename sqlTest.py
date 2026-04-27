@@ -262,11 +262,10 @@ def updateCatMenu():
     print("Enter 1 to update name, 2 to update weight, 3 to add an owner, 4 to remove an owner, or 0 to exit")
 
     choice = None
+    choice2 = None
     while choice not in ('1', '2', '3', '4', '0'):
         choice = input("=> ")
     
-    
-
     if choice == '1':
         choice = 'name'
 
@@ -301,17 +300,18 @@ def updateCatMenu():
         
         
     elif choice == '3':
+        choice = 'ownerAdd'
         owners = cur.execute("SELECT Owners.owner_id, name FROM OWNERS Join CatsOwners on Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?", (cat[0],))
         for owner in owners:
             print(f"{owner[1]}, ({owner[0]})")
-        choice = 'ownerAdd'
         choice2 = selectOwnerMenu()
 
-        exists = cur.execute("SELECT * FROM CatsOwners where cat_id = ? and owner_id = ?", (cat[0], choice2[0]))
+        if choice2:
+            exists = cur.execute("SELECT * FROM CatsOwners where cat_id = ? and owner_id = ?", (cat[0], choice2[0]))
 
-        if exists:
-            print("Owner already added!")
-            return
+            if exists:
+                print("Owner already added!")
+                return
 
     
     elif choice == '4':
@@ -423,34 +423,38 @@ def catProfileMenu():
         for meal in meals:
             print(f"       {meal[4]} {meal[3]} ({meal[1]}) on {meal[2]}")
 
-def catMenu():
+def catMainMenu():
     while True:
-        print("Enter 1 view a cat's profile, 2 to add new cat, 3 to update a cat's info, 4 to delete a cat, or 0 to exit")
+        print("Enter 1 view a cat's profile, 2 to add a new cat, 3 to update a cat's info, 4 to delete a cat, or 0 to exit")
         choice = input("=> ")
 
         if choice == '1':
             catProfileMenu()
+
         elif choice == '2':
             temp = addCatMenu()
-
-            if TESTING_MODE:
-                print(temp)
-            else:
-                addCat(temp[0], temp[1])
+            
+            if temp:
+                if TESTING_MODE:
+                    print(temp)
+                else:
+                    addCat(temp[0], temp[1])
         elif choice == '3':
             temp = updateCatMenu()
 
-            if TESTING_MODE:
-                print(temp)
-            else:
-                updateCat(temp[0], temp[1], temp[2])
+            if temp:
+                if TESTING_MODE:
+                    print(temp)
+                else:
+                    updateCat(temp[0], temp[1], temp[2])
         elif choice == '4':
             temp = deleteCatMenu()
 
-            if TESTING_MODE:
-                print(temp)
-            else:
-                deleteCat(temp)
+            if temp:
+                if TESTING_MODE:
+                    print(temp)
+                else:
+                    deleteCat(temp)
         elif choice == '0':
             break
         else:
@@ -519,6 +523,63 @@ def addOwner(owner):
     with open("OwnerID.txt", "w") as file:
         file.write(str(owner[0]))
 
+def updateOwnerMenu():
+    owner = selectOwnerMenu()
+    if not owner:
+        return
+    print("What would you like to update?")
+    print("Enter 1 to update name, 2 to update phone number, or 0 to exit. Note, Adding or removing cats can be done through the cat's menu")
+
+    choice = None
+    choice2 = None
+    while choice not in ('1', '2', '3', '4', '0'):
+        choice = input("=> ")
+    
+    if choice == '1':
+        choice = 'name'
+
+        while True:
+            print("Enter the owners's name")
+            choice2 = input("=> ")
+
+            if choice2.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
+                break
+            else:
+                print("Invalid input!")
+    elif choice == '2':
+        choice = 'phone_number'
+        while True:
+            print("Enter the owner's phone number")
+            2 = input("=> ")
+            
+            choice2 = choice2.replace("-", "").replace("'", "").replace("(", "").replace(")","")
+            
+            if not choice2.isnumeric():
+                print("Invalid input!")
+                continue
+
+            # Allows for a variety of phone number formats.
+            if len(choice2) == 7:
+                choice2 = "1802" + choice2
+                break
+            elif len(choice2) == 10:
+                choice2 = "1" + choice2
+                break
+            elif len(choice2) == 11:
+                break
+            else:
+                print("Invalid input!")
+    elif choice == '0':
+        return
+
+    return (owner, choice, choice2)
+    
+          
+
+def updateOwner(owner, field, value):
+    cur.execute(f"UPDATE Owners SET {field} = ? WHERE Owners.owner_id = ?;", (value, owner[0]))
+    conn.commit()
+
 def deleteOwnerMenu():
     owner = selectOwnerMenu()
 
@@ -546,7 +607,11 @@ def deleteOwnerMenu():
         return None
     # Makes sure owner can be deleted
     # SELECT * FROM CatsOwners NATURAL JOIN (SELECT cat_id, COUNT(owner_id) as num_owners FROM CatsOwners GROUP BY cat_id) WHERE owner_id = 101 ORDER BY num_owners DESC LIMIT 1;
-    
+
+def deleteOwner(owner):
+    cur.execute("DELETE FROM CatsOwners WHERE owner_id = ?;", (owner[0]))
+    cur.execute("DELETE FROM Owners WHERE owner_id = ?;", (owner[0]))
+
 def ownerProfileMenu():
     owner = selectOwnerMenu()
     if not owner:
@@ -564,9 +629,43 @@ def ownerProfileMenu():
         print("Cats: ")
         for cat in cats:
             print(f"     {cat[1]} ({cat[0]})")
-    
 
 
+def ownerMainMenu():
+    while True:
+        print("Enter 1 view an owners's profile, 2 to add a new owner, 3 to update an owner's info, 4 to delete an owner, or 0 to exit")
+        choice = input("=> ")
+
+        if choice == '1':
+            ownerProfileMenu()
+        elif choice == '2':
+            temp = addOwnerMenu()
+            
+            if temp:
+                if TESTING_MODE:
+                    print(temp)
+                else:
+                    addOwner(temp)
+        elif choice == '3':
+            temp = updateOwnerMenu()
+            
+            if temp:
+                if TESTING_MODE:
+                    print(temp)
+                else:
+                    updateOwner(temp[0], temp[1], temp[2])
+        elif choice == '4':
+            temp = deleteOwnerMenu()
+
+            if temp:
+                if TESTING_MODE:
+                    print(temp)
+                else:
+                    deleteOwnerMenu(temp)
+        elif choice == '0':
+            break
+        else:
+            print("Invalid input!")  
 def viewFoodMenu():   
     print("Foods Available:")
     cur.execute("SELECT * FROM Foods;")         
@@ -619,6 +718,8 @@ def selectFoodMenu():
 
 def feedCatMenu():
     cat = selectCatMenu()
+    if not cat:
+        return
     viewFoodMenu()
     food = selectFoodMenu()
     
@@ -705,7 +806,7 @@ if __name__ == "__main__":
 
     ownerProfileMenu()
     deleteOwnerMenu()
-    catMenu()
+    catMainMenu()
 
     # while True:
     #     print("What would you like to do?")
