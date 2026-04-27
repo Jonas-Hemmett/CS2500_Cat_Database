@@ -598,11 +598,15 @@ def deleteOwnerMenu():
 
     if choice == '1':
         cur.execute("SELECT num_owners FROM CatsOwners NATURAL JOIN (SELECT cat_id, COUNT(owner_id) as num_owners FROM CatsOwners GROUP BY cat_id) WHERE owner_id = ? ORDER BY num_owners DESC LIMIT 1", (owner[0],))
-        num_owners = cur.fetchone()[0]
-        if num_owners > 1:
-            return owner
-        else:
-            print("This owner selected is the sole owner for at least 1 cat and can't be removed!")
+        num_owners = cur.fetchone()
+        
+        if num_owners:
+            if num_owners[0] > 1:
+                return owner
+            else:
+                print("This owner selected is the sole owner for at least 1 cat and can't be removed!")
+        return None
+
     else:
         return None
     # Makes sure owner can be deleted
@@ -623,12 +627,13 @@ def ownerProfileMenu():
 
     if len(cats) == 0:
         print("Cats: None")
-    if len(cats) == 1:
+    elif len(cats) == 1:
         print(f"Cat: {cats[0][1]} ({cats[0][0]})")
     else:
         print("Cats: ")
         for cat in cats:
             print(f"     {cat[1]} ({cat[0]})")
+
 
 
 def ownerMainMenu():
@@ -656,7 +661,7 @@ def ownerMainMenu():
                     updateOwner(temp[0], temp[1], temp[2])
         elif choice == '4':
             temp = deleteOwnerMenu()
-
+            
             if temp:
                 if TESTING_MODE:
                     print(temp)
@@ -804,7 +809,8 @@ if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
 
-    updateOwnerMenu()
+    while True:
+        ownerMainMenu()
 
     # while True:
     #     print("What would you like to do?")
