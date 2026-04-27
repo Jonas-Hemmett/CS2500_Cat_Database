@@ -75,6 +75,7 @@ def selectCatMenu():
 
     return cat 
 
+#TODO Fix getting owner id
 def addCatMenu():
     cat_id = None
     name = None
@@ -533,7 +534,7 @@ def addOwnerMenu():
 
 
 def addOwner(owner):
-    cur.execute("INSERT INTO Owners (name, phone_number) VALUES(?, ?)", owner[1:])
+    cur.execute("INSERT INTO Owners(name, phone_number) VALUES(?, ?)", owner[1:])
     conn.commit()
     cur.execute("SELECT owner_id FROM Owners ORDER BY owner_id DESC LIMIT 1;")
     owner_id = cur.fetchone()[0]
