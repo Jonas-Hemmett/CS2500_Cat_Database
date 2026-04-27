@@ -744,10 +744,7 @@ def selectFoodMenu():
     return food
 
 
-def feedCatMenu():
-    cat = selectCatMenu()
-    if not cat:
-        return
+def feedCatMenu(cat):
     viewFoodMenu()
     food = selectFoodMenu()
     
