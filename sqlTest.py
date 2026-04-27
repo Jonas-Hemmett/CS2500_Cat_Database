@@ -18,17 +18,6 @@ def get_db():
     return conn
 
 
-# searchIn = input("Name: ")
-# cur.execute("SELECT Cats.name FROM Owners JOIN CatsOwners ON Owners.owner_id = CatsOwners.owner_id JOIN CATS ON CatsOwners.cat_id = Cats.cat_id WHERE Owners.name = ? UNION SELECT Cats.name FROM Cats WHERE Cats.name = ?;", (searchIn, searchIn))
-# results = cur.fetchall()
-
-# for result in results:
-#     print(result[0])
-
-# cur.execute("SELECT Cats.name, Cats.weight FROM Cats;")
-# results = cur.fetchall()
-
-
 """
 Selects a cat based on owner's name, cat's name, or cat's ID.
 Returns: cat data.
@@ -75,7 +64,10 @@ def selectCatMenu():
 
     return cat 
 
-#TODO Fix getting owner id
+"""
+Menu for creating a new cat.
+Returns: cat created and owner's ID.
+"""
 def addCatMenu():
     cat_id = None
     name = None
@@ -196,6 +188,11 @@ def addCatMenu():
         cat_id = cur.fetchone()[0] + 1
     return ((cat_id, name, birthdate, color, breed, weight), owner_id)
 
+"""
+Adds cat to database.
+Arguments: Cat and owner
+Returns: Cat added.
+"""
 def addCat(cat, owner):
     cur.execute("INSERT INTO Cats (name, birthdate, color, breed, weight) VALUES(?, ?, ?, ?, ?)", cat[1:])
     cur.execute("SELECT cat_id FROM Cats ORDER BY cat_id DESC LIMIT 1;")
@@ -206,6 +203,11 @@ def addCat(cat, owner):
     conn.commit()
     return cat
 
+"""
+Menu for updating a cat's info.
+Arguments: Cat.
+Returns: Cat, field being updated, updated value.
+"""
 def updateCatMenu(cat):
     print("What would you like to update?")
     print("Enter 1 to update name, 2 to update weight, 3 to add an owner, 4 to remove an owner, or 0 to exit")
@@ -283,7 +285,10 @@ def updateCatMenu(cat):
     
     return(cat, choice, choice2)
     
-
+"""
+Updates a cat's info
+Arguments: cat, field being updated, value being updated.
+"""
 def updateCat(cat, field, value):
 
     if field == 'ownerAdd':
@@ -304,6 +309,11 @@ def updateCat(cat, field, value):
         cur.execute(f"UPDATE Cats SET {field} = ? WHERE Cats.cat_id = ?;", (value, cat[0]))
         conn.commit()
         
+"""
+Menu for deleting a cat.
+Arguments: Cat.
+Returns: Cat being deleted.
+"""
 def deleteCatMenu(cat):
     choice = None
     while True:
@@ -320,13 +330,20 @@ def deleteCatMenu(cat):
     else:
         return None
 
+"""
+Deletes cat from the database.
+Arguments: Cat being deleted.
+"""
 def deleteCat(cat):
     cur.execute("DELETE FROM CatsFoods WHERE cat_id = ?", (cat[0],))
     cur.execute("DELETE FROM CatsOwners WHERE cat_id = ?", (cat[0],))
     cur.execute("DELETE FROM Cats WHERE cat_id = ?", (cat[0],))
-    conn.commit
+    conn.commit()
 
 
+"""
+Menu which displays a cat's info
+"""
 def catProfileMenu(cat):
     print(f"-{cat[1]} ({cat[0]})-")
     print(f"Birthdate: {cat[2]}")
@@ -429,7 +446,7 @@ def catMainMenu():
             print("Invalid input!")
 """
 Selects an owner based on owner's name or ID.
-Returns: owner data.
+Returns: owner.
 """
 def selectOwnerMenu():
     onlyID = False
@@ -475,7 +492,10 @@ def selectOwnerMenu():
     
     return owner
 
-
+"""
+Menu for adding a new owner.
+Returns: Owner.
+"""
 def addOwnerMenu():
     owner_id = None
     name = None
@@ -532,7 +552,11 @@ def addOwnerMenu():
         owner_id = cur.fetchone()[0] + 1
     return (owner_id, name, phone_number)
 
-
+"""
+Adds owner to database.
+Arguments: Owner being added
+Returns: Owner being added.
+"""
 def addOwner(owner):
     cur.execute("INSERT INTO Owners(name, phone_number) VALUES(?, ?)", owner[1:])
     conn.commit()
@@ -542,7 +566,11 @@ def addOwner(owner):
     owner = cur.fetchone()
     return owner
 
-
+"""
+Updates owner info.
+Arguments: Owner being updated.
+Returns: Owner being updated, field being updated, value being updated.
+"""
 def updateOwnerMenu(owner):
     print("What would you like to update?")
     print("Enter 1 to update name, 2 to update phone number, or 0 to exit. Note, Adding or removing cats can be done through the cat's menu")
@@ -592,11 +620,19 @@ def updateOwnerMenu(owner):
     return (owner, choice, choice2)
     
           
-
+"""
+Updates owner.
+Arguments: Owner being updated, value being updated, Field being updated.
+"""
 def updateOwner(owner, field, value):
     cur.execute(f"UPDATE Owners SET {field} = ? WHERE Owners.owner_id = ?;", (value, owner[0]))
     conn.commit()
 
+"""
+Menu for deleting an owner.
+Arguments: Owner being deleted.
+Returns: Owner being deleted.
+"""
 def deleteOwnerMenu(owner):
     choice = None
     while True:
@@ -621,13 +657,20 @@ def deleteOwnerMenu(owner):
 
     else:
         return None
-    # Makes sure owner can be deleted
-    # SELECT * FROM CatsOwners NATURAL JOIN (SELECT cat_id, COUNT(owner_id) as num_owners FROM CatsOwners GROUP BY cat_id) WHERE owner_id = 101 ORDER BY num_owners DESC LIMIT 1;
-
+    
+"""
+Deletes owner from database.
+Arguments: Owner being deleted.
+"""
 def deleteOwner(owner):
     cur.execute("DELETE FROM CatsOwners WHERE owner_id = ?;", (owner[0]))
     cur.execute("DELETE FROM Owners WHERE owner_id = ?;", (owner[0]))
+    conn.commit()
 
+"""
+Shows owner info
+Arguments: Owner.
+"""
 def ownerProfileMenu(owner):
     print(f"-{owner[1]} {owner[0]}")
     print(f"Phone number: {owner[2][0]} ({owner[2][1:4]}) {owner[2][4:7]}-{owner[2][7:11]}")
@@ -642,7 +685,6 @@ def ownerProfileMenu(owner):
         print("Cats: ")
         for cat in cats:
             print(f"     {cat[1]} ({cat[0]})")
-
 
 
 def ownerMainMenu():
@@ -698,6 +740,10 @@ def ownerMainMenu():
             break
         else:
             print("Invalid input!")  
+
+"""
+Prints the cat food available.
+"""
 def viewFoodMenu():   
     print("Foods Available:")
     cur.execute("SELECT * FROM Foods;")         
@@ -706,6 +752,9 @@ def viewFoodMenu():
     for result in results:
         print(f"{result[1]}, ({result[0]})")
 
+"""
+Menu for selecting cat food.
+"""
 def selectFoodMenu():
     onlyID = False
     
@@ -748,6 +797,10 @@ def selectFoodMenu():
     return food
 
 
+"""
+Menu for feeding a cat.
+Input
+"""
 def feedCatMenu(cat):
     viewFoodMenu()
     food = selectFoodMenu()
