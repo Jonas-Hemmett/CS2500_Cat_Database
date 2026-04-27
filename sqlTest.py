@@ -7,7 +7,7 @@ from datetime import datetime
 DB_PATH = "catDatabase"
 
 # Enabling debug mode prevents changes to the database and prints function returns.
-TESTING_MODE = True
+TESTING_MODE = False
 
 """
 Opens the database
@@ -189,22 +189,21 @@ def addCatMenu():
     if choice and choice != '0':
         owner_id = choice
         
-
-    with open("CatID.txt", 'r') as file:
-        cat_id = int(file.readline()) + 1
-
+    if TESTING_MODE:
+        cur.execute("SELECT cat_id FROM Cats ORDER BY cat_id DESC LIMIT 1;")
+        cat_id = cur.fetchone()[0] + 1
     return ((cat_id, name, birthdate, color, breed, weight), owner_id)
 
 def addCat(cat, owner_id):
-    cur.execute("INSERT INTO Cats VALUES(?, ?, ?, ?, ?, ?)", cat)
+    cur.execute("INSERT INTO Cats (name, birthdate, color, breed, weight) VALUES(?, ?, ?, ?, ?)", cat[1:])
     conn.commit()
-    cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat[0], owner_id))
+    cur.execute("SELECT cat_id FROM Cats ORDER BY cat_id DESC LIMIT 1;")
+    cat_id = cur.fetchone()[0]
+    cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat_id, owner_id))
     conn.commit()
-
-    with open("CatID.txt", "w") as file:
-        file.write(str(cat[0]))
-
-# TODO, Verify owner owns cat
+    cur.execute("SELECT * FROM Cats WHERE cat_id = ?", (cat_id,))
+    cat = cur.fetchone()
+    return cat
 
 def updateCatMenu(cat):
     print("What would you like to update?")
@@ -383,11 +382,11 @@ def catMainMenu():
             temp = addCatMenu()
         
             if temp:
-                cat = temp[0]
                 if TESTING_MODE:
+                    cat = temp[0]
                     print(temp)
                 else:
-                    addCat(temp[0], temp[1])
+                    cat = addCat(temp[0], temp[1])
     
     if not cat:
         return
@@ -526,18 +525,22 @@ def addOwnerMenu():
             print("Invalid input!")
 
     phone_number = choice
-
-    with open("OwnerID.txt", 'r') as file:
-        owner_id = int(file.readline()) + 1
+    
+    if TESTING_MODE:
+        cur.execute("SELECT owner_id FROM Owners ORDER BY owner_id DESC LIMIT 1;")
+        owner_id = cur.fetchone()[0] + 1
     return (owner_id, name, phone_number)
 
 
 def addOwner(owner):
-    cur.execute("INSERT INTO Owners VALUES(?, ?, ?)", owner)
+    cur.execute("INSERT INTO Owners (name, phone_number) VALUES(?, ?)", owner[1:])
     conn.commit()
+    cur.execute("SELECT owner_id FROM Owners ORDER BY owner_id DESC LIMIT 1;")
+    owner_id = cur.fetchone()[0]
+    cur.execute("SELECT * FROM Owners WHERE owner_id = ?", (owner_id,))
+    cat = cur.fetchone()
+    return cat
 
-    with open("OwnerID.txt", "w") as file:
-        file.write(str(owner[0]))
 
 def updateOwnerMenu(owner):
     print("What would you like to update?")
@@ -659,11 +662,11 @@ def ownerMainMenu():
             temp = addOwnerMenu()
         
             if temp:
-                owner = temp
                 if TESTING_MODE:
+                    owner = temp
                     print(temp)
                 else:
-                    addCat(temp)
+                    owner = addOwner(temp)
     
     if not owner:
         return
@@ -815,7 +818,7 @@ def viewStatsMenu():
     ax.legend(loc='upper left', ncols=2)
 
 
-    ax.set_ylim(0, graph_height + 5)
+    ax.set_ylim(0, graph_height * 1.2)
 
     plt.show()
 
