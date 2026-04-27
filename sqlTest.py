@@ -394,6 +394,7 @@ def addOwner(owner):
         file.write(str(owner[0]))
 
 def deleteOwnerMenu():
+    pass
     # Makes sure owner can be deleted
     # SELECT * FROM CatsOwners NATURAL JOIN (SELECT cat_id, COUNT(owner_id) as num_owners FROM CatsOwners GROUP BY cat_id) WHERE owner_id = 101 ORDER BY num_owners DESC LIMIT 1;
 def viewFoodMenu():   
@@ -523,6 +524,14 @@ def viewStatsMenu():
     # End of bar chart.
 
 if __name__ == "__main__":
+
+    while True:
+        print("What would you like to do?")
+        print("Enter 1 to open the cat menu, 2 to open the owner menu, or 0 to exit")
+        choice = input("=> ")
+    
+        if choice == '0':
+           break
     conn = get_db()
     cur = conn.cursor()
 
