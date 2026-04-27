@@ -198,13 +198,12 @@ def addCatMenu():
 
 def addCat(cat, owner):
     cur.execute("INSERT INTO Cats (name, birthdate, color, breed, weight) VALUES(?, ?, ?, ?, ?)", cat[1:])
-    conn.commit()
     cur.execute("SELECT cat_id FROM Cats ORDER BY cat_id DESC LIMIT 1;")
     cat_id = cur.fetchone()[0]
     cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat_id, owner[0]))
-    conn.commit()
     cur.execute("SELECT * FROM Cats WHERE cat_id = ?", (cat_id,))
     cat = cur.fetchone()
+    conn.commit()
     return cat
 
 def updateCatMenu(cat):
@@ -770,6 +769,7 @@ def feedCatMenu(cat):
 
 def feedCat(cat, food, date):
     cur.execute("INSERT INTO CatsFoods VALUES(?, ?, ?);", (cat[0], food[0], date))
+    conn.commit()
 
 """
 Shows statistics and graphs based on the weight and diet.
