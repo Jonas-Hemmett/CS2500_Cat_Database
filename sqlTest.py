@@ -61,10 +61,15 @@ def selectCatMenu():
                 cat = results[0]
             else:
                 onlyID = False
+                print("Cat not found!")
+
         else:
             onlyID = False
             cur.execute("SELECT * FROM Cats WHERE Cats.cat_id = ?;", (choice,))
             cat = cur.fetchone()
+
+            if not cat:
+                print("Cat not found!")
 
     return cat 
 """
@@ -101,11 +106,17 @@ def selectOwnerMenu():
                 owner = results[0]
             else:
                 onlyID = False
+                print("Owner not found!")
+
         else:
             cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ? or Owners.name = ?;", (choice, choice))
             onlyID = False
             cur.execute("SELECT * FROM Owners WHERE Owners.owner_id = ?;", (choice,))
             owner = cur.fetchone()
+
+            if not owner:
+                print("Owner not found!")
+
     
     return owner
 
@@ -125,6 +136,8 @@ def addCatMenu():
 
         if choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
             break
+        else:
+            print("Invalid input!")
     name = choice
 
     while True:
@@ -133,12 +146,13 @@ def addCatMenu():
         
         if choice == '0':
             break
-
         try:
             if datetime.strptime(choice.strip(), "%m/%d/%Y") <= datetime.today():
                 break
+            else:
+                print("Invalid input!")
         except:
-            continue
+            print("Invalid input!")
 
     if choice and choice != '0':
         birthdate = choice
@@ -150,10 +164,10 @@ def addCatMenu():
 
         if choice == '0':
             break
-
-        if choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
+        elif choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
             break
-
+        else:
+            print("Invalid input!")
     if choice and choice != '0':
         color = choice
 
@@ -163,9 +177,10 @@ def addCatMenu():
 
         if choice == '0':
             break
-
-        if choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
+        elif choice.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
             break
+        else:
+            print("Invalid input!")
 
     if choice and choice != '0':
         breed = choice
@@ -176,13 +191,14 @@ def addCatMenu():
 
         if choice == '0':
             break
-
         try:
             choice = float(choice)
             if choice > 0:
                 break
+            else:
+                print("Invalid input!")
         except:
-            continue
+            print("Invalid input!")
 
     if choice and choice != '0':
         weight = choice
@@ -197,6 +213,8 @@ def addCatMenu():
             if choice:
                 choice = choice[0]
                 break
+            else:
+                print("Invalid input!")
         
         elif choice == '1':
             choice = addOwnerMenu()
@@ -205,9 +223,12 @@ def addCatMenu():
                 addOwner(choice)
                 choice = choice[0]
                 break
+            else:
+                print("Invalid input!")
 
-            print(owner_id)
 
+        else:
+            print("Invalid input!")
     if choice and choice != '0':
         owner_id = choice
         
@@ -248,6 +269,8 @@ def updateCatMenu():
 
             if choice2.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
                 break
+            else:
+                print("Invalid input!")
           
     elif choice == '2':
         choice = 'weight'
@@ -264,9 +287,11 @@ def updateCatMenu():
                 choice2 = float(choice2)
                 if choice2 > 0:
                     break
+                else:
+                    print("Invalid input!")
             except:
-                continue
-
+                print("Invalid input!")
+        
         
     elif choice == '3':
         owners = cur.execute("SELECT Owners.owner_id, name FROM OWNERS Join CatsOwners on Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?", (cat[0],))
@@ -283,13 +308,13 @@ def updateCatMenu():
 
     
     elif choice == '4':
-        owners = cur.execute("SELECT Owners.owner_id, name FROM OWNERS Join CatsOwners on Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?", (cat[0],))
-        counter = 0
-        for owner in owners:
-            print(f"{owner[1]}, ID: {owner[0]}")
-            counter += 1
+        cur.execute("SELECT Owners.owner_id, name FROM OWNERS Join CatsOwners on Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?", (cat[0],))
+        owners = cur.fetchall()
+
         
-        if counter > 1:
+        if len(owners) > 1:
+            for owner in owners:
+                print(f"{owner[1]}, ID: {owner[0]}")
             choice = 'ownerRemove'
             choice2 = selectOwnerMenu()
         else:
@@ -297,6 +322,8 @@ def updateCatMenu():
             return
     elif choice == '0':
         return
+    else:
+        print("Invalid input!")
     
     return(cat, choice, choice2)
     
@@ -323,13 +350,19 @@ def updateCat(cat, field, value):
 def deleteCatMenu():
     cat = selectCatMenu()
     choice = None
-    while choice not in ('1', '0'):
+    while True:
         print("Enter 1 to confirm or 0 to cancel")
         choice = input("=>")
 
+        if choice in ('1', '2'):
+            break
+        else:
+            print("Invalid input!")
+
     if choice == '1':
         return cat
-    return None
+    else:
+        return None
 
 def deleteCat(cat):
     cur.execute("DELETE FROM CatsFoods WHERE cat_id = ?", (cat[0],))
@@ -349,6 +382,9 @@ def addOwnerMenu():
 
         if choice.replace("-", "").replace("'", "").isalpha() and len(choice) <= 20:
             break
+        else:
+            print("Invalid input!")
+
     name = choice
 
     while True:
@@ -357,6 +393,8 @@ def addOwnerMenu():
 
         if choice.replace("-", "").replace("'", "").isalpha() and len(choice) <= 20:
             break
+        else:
+            print("Invalid input!")
 
     name += " " + choice
 
@@ -367,6 +405,7 @@ def addOwnerMenu():
         choice = choice.replace("-", "").replace("'", "").replace("(", "").replace(")","")
         
         if not choice.isnumeric():
+            print("Invalid input!")
             continue
 
         # Allows for a variety of phone number formats.
@@ -378,6 +417,8 @@ def addOwnerMenu():
             break
         elif len(choice) == 11:
             break
+        else:
+            print("Invalid input!")
 
     phone_number = choice
 
@@ -434,11 +475,15 @@ def selectFoodMenu():
                 onlyID = False
                 food = results[0]
             else:
+                print("Invalid input!")
                 onlyID = False
         else:
             onlyID = False
             cur.execute("SELECT * FROM Foods WHERE Foods.food_id = ?;", (choice,))
             food = cur.fetchone()
+
+            if not food:
+                print("Invalid input!")
 
     return food
 
@@ -460,8 +505,10 @@ def feedCatMenu():
             if datetime.strptime(choice.strip(), "%m/%d/%Y") <= datetime.today():
                 feedCat(cat, food, choice)
                 break
+            else:
+                print("Invalid input!")
         except:
-            continue
+            print("Invalid input!")
 
 def feedCat(cat, food, date = datetime.today().strftime("%m/%d/%Y")):
     cur.execute("INSERT INTO CatsFoods VALUES(?, ?, ?);", (cat[0], food[0], date))
@@ -524,6 +571,8 @@ def viewStatsMenu():
     # End of bar chart.
 
 if __name__ == "__main__":
+    conn = get_db()
+    cur = conn.cursor()
 
     while True:
         print("What would you like to do?")
@@ -532,9 +581,6 @@ if __name__ == "__main__":
     
         if choice == '0':
            break
-    conn = get_db()
-    cur = conn.cursor()
-
     x = updateCatMenu()
     print(x)
     a = cur.fetchall()
