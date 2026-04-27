@@ -5,7 +5,9 @@ import pandas as pd
 from datetime import datetime
 
 DB_PATH = "catDatabase"
-DEBUG_MODE = True
+
+# Enabling debug mode prevents changes to the database and prints function returns.
+TESTING_MODE = True
 
 """
 Opens the database
@@ -55,7 +57,7 @@ def selectCatMenu():
                 #If there are multiple cats with the same name or multiple cats under the same owner, the user will need to specify the cat based on the ID.
                 onlyID = True
                 for result in results:
-                    print(f"{result[1]}, ID: {result[0]}")
+                    print(f"{result[1]}, ({result[0]})")
             elif results:
                 onlyID = False
                 cat = results[0]
@@ -100,7 +102,7 @@ def selectOwnerMenu():
             if len(results) > 1:
                 onlyID = True
                 for result in results:
-                    print(f"{result[1]}, ID: {result[0]}")
+                    print(f"{result[1]}, ({result[0]})")
             elif results:
                 onlyID = False
                 owner = results[0]
@@ -220,7 +222,10 @@ def addCatMenu():
             choice = addOwnerMenu()
                 
             if choice:
-                addOwner(choice)
+                if TESTING_MODE:
+                    print(choice)
+                else:
+                    addOwner(choice)
                 choice = choice[0]
                 break
             else:
@@ -251,6 +256,8 @@ def addCat(cat, owner_id):
 
 def updateCatMenu():
     cat = selectCatMenu()
+    if not cat:
+        return
     print("What would you like to update?")
     print("Enter 1 to update name, 2 to update weight, 3 to add an owner, 4 to remove an owner, or 0 to exit")
 
@@ -296,7 +303,7 @@ def updateCatMenu():
     elif choice == '3':
         owners = cur.execute("SELECT Owners.owner_id, name FROM OWNERS Join CatsOwners on Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?", (cat[0],))
         for owner in owners:
-            print(f"{owner[1]}, ID: {owner[0]}")
+            print(f"{owner[1]}, ({owner[0]})")
         choice = 'ownerAdd'
         choice2 = selectOwnerMenu()
 
@@ -314,7 +321,7 @@ def updateCatMenu():
         
         if len(owners) > 1:
             for owner in owners:
-                print(f"{owner[1]}, ID: {owner[0]}")
+                print(f"{owner[1]}, ({owner[0]}_")
             choice = 'ownerRemove'
             choice2 = selectOwnerMenu()
         else:
@@ -350,12 +357,14 @@ def updateCat(cat, field, value):
         
 def deleteCatMenu():
     cat = selectCatMenu()
+    if not cat:
+        return
     choice = None
     while True:
         print("Enter 1 to confirm or 0 to cancel")
         choice = input("=>")
 
-        if choice in ('1', '2'):
+        if choice in ('1', '0'):
             break
         else:
             print("Invalid input!")
@@ -373,7 +382,46 @@ def deleteCat(cat):
 
 
 def catProfileMenu():
-    pass
+    cat = selectCatMenu()
+    
+    if not cat:
+        return
+    print(f"-{cat[1]} ({cat[0]})-")
+    print(f"Birthdate: {cat[2]}")
+    print(f"Color: {cat[3]}")
+    print(f"Breed: {cat[4]}")
+    print(f"Weight: {cat[5]}")
+    cur.execute("SELECT * FROM Owners JOIN CatsOwners ON Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?;", (cat[0],))
+    owners = cur.fetchall()
+    
+    if len(owners) > 1:
+        print("Owners:")
+        for owner in owners:
+            print(f"        {owner[1]} ({owner[0]})")
+        
+    elif len(owners) == 1:
+        print(f"Owner: {owners[0][1]} ({owners[0][0]})")
+    
+    else:
+        print("Missing Owner!")
+    
+    print("Enter 1 to view meals or 0 to exit")
+
+    choice = None
+    while True:
+        choice = input("=> ")
+        
+        if choice in ('1', '0'):
+            break
+        else:
+            print("Invalid input!")
+
+    if choice == '1':
+        print("Meals:")
+        cur.execute("SELECT * FROM CatsFoods NATURAL JOIN Foods WHERE cat_id = ?;", (cat[0],))
+        meals = cur.fetchall()
+        for meal in meals:
+            print(f"       {meal[4]} {meal[3]} ({meal[1]}) on {meal[2]}")
 
 def catMenu():
     while True:
@@ -385,21 +433,21 @@ def catMenu():
         elif choice == '2':
             temp = addCatMenu()
 
-            if DEBUG_MODE:
+            if TESTING_MODE:
                 print(temp)
             else:
                 addCat(temp[0], temp[1])
         elif choice == '3':
             temp = updateCatMenu()
 
-            if DEBUG_MODE:
+            if TESTING_MODE:
                 print(temp)
             else:
                 updateCat(temp[0], temp[1], temp[2])
         elif choice == '4':
             temp = deleteCatMenu()
 
-            if DEBUG_MODE:
+            if TESTING_MODE:
                 print(temp)
             else:
                 deleteCat(temp)
@@ -472,16 +520,60 @@ def addOwner(owner):
         file.write(str(owner[0]))
 
 def deleteOwnerMenu():
-    pass
+    owner = selectOwnerMenu()
+
+    if not owner:
+        return
+    
+    choice = None
+    while True:
+        print("Enter 1 to confirm or 0 to cancel")
+        choice = input("=>")
+
+        if choice in ('1', '0'):
+            break
+        else:
+            print("Invalid input!")
+
+    if choice == '1':
+        cur.execute("SELECT num_owners FROM CatsOwners NATURAL JOIN (SELECT cat_id, COUNT(owner_id) as num_owners FROM CatsOwners GROUP BY cat_id) WHERE owner_id = ? ORDER BY num_owners DESC LIMIT 1", (owner[0],))
+        num_owners = cur.fetchone()[0]
+        if num_owners > 1:
+            return owner
+        else:
+            print("This owner selected is the sole owner for at least 1 cat and can't be removed!")
+    else:
+        return None
     # Makes sure owner can be deleted
     # SELECT * FROM CatsOwners NATURAL JOIN (SELECT cat_id, COUNT(owner_id) as num_owners FROM CatsOwners GROUP BY cat_id) WHERE owner_id = 101 ORDER BY num_owners DESC LIMIT 1;
+    
+def ownerProfileMenu():
+    owner = selectOwnerMenu()
+    if not owner:
+        return
+    print(f"-{owner[1]} {owner[0]}")
+    print(f"Phone number: {owner[2][0]} ({owner[2][1:4]}) {owner[2][4:7]}-{owner[2][7:11]}")
+    cur.execute("SELECT * FROM Cats NATURAL JOIN CatsOwners WHERE owner_id = ?;", (owner[0],))
+    cats = cur.fetchall()
+
+    if len(cats) == 0:
+        print("Cats: None")
+    if len(cats) == 1:
+        print(f"Cat: {cats[0][1]} ({cats[0][0]})")
+    else:
+        print("Cats: ")
+        for cat in cats:
+            print(f"     {cat[1]} ({cat[0]})")
+    
+
+
 def viewFoodMenu():   
     print("Foods Available:")
     cur.execute("SELECT * FROM Foods;")         
     results = cur.fetchall()
 
     for result in results:
-        print(f"{result[1]}, ID: {result[0]}")
+        print(f"{result[1]}, ({result[0]})")
 
 def selectFoodMenu():
     onlyID = False
@@ -507,7 +599,7 @@ def selectFoodMenu():
                 #If there are multiple foods with the same name, the user will need to specify the food based on the ID.
                 onlyID = True
                 for result in results:
-                    print(f"{result[1]}, ID: {result[0]}")
+                    print(f"{result[1]}, ({result[0]})")
             elif results:
                 onlyID = False
                 food = results[0]
@@ -611,27 +703,31 @@ if __name__ == "__main__":
     conn = get_db()
     cur = conn.cursor()
 
-    while True:
-        print("What would you like to do?")
-        print("Enter 1 to open the cat menu, 2 to open the owner menu, or 0 to exit")
-        choice = input("=> ")
+    ownerProfileMenu()
+    deleteOwnerMenu()
+    catMenu()
+
+    # while True:
+    #     print("What would you like to do?")
+    #     print("Enter 1 to open the cat menu, 2 to open the owner menu, or 0 to exit")
+    #     choice = input("=> ")
     
         
-        if choice == '0':
-           break
-        else:
-            print("Invalid input!")
-    x = updateCatMenu()
-    print(x)
-    a = cur.fetchall()
+    #     if choice == '0':
+    #        break
+    #     else:
+    #         print("Invalid input!")
+    # x = updateCatMenu()
+    # print(x)
+    # a = cur.fetchall()
 
-    print(a)
+    # print(a)
 
 
-    cur.execute("SELECT * FROM CatsOwners;")
-    a = cur.fetchall()
+    # cur.execute("SELECT * FROM CatsOwners;")
+    # a = cur.fetchall()
 
-    print(a)
+    # print(a)
 
 
 
