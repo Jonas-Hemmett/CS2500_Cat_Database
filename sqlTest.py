@@ -405,7 +405,7 @@ def catProfileMenu():
     else:
         print("Missing Owner!")
     
-    print("Enter 1 to view meals or 0 to exit")
+    print("Enter 1 to view meals or 0 to skip")
 
     choice = None
     while True:
@@ -536,7 +536,7 @@ def updateOwnerMenu():
     if not owner:
         return
     print("What would you like to update?")
-    print("Enter 1 to update name, 2 to update phone number, or 0 to exit. Note, Adding or removing cats can be done through the cat's menu.")
+    print("Enter 1 to update name, 2 to update phone number, or 0 to exit. Note, Adding or removing cats can be done through the cat's menu")
 
     choice = None
     choice2 = None
@@ -816,36 +816,16 @@ if __name__ == "__main__":
     cur = conn.cursor()
 
     while True:
-        ownerMainMenu()
-
-    # while True:
-    #     print("What would you like to do?")
-    #     print("Enter 1 to open the cat menu, 2 to open the owner menu, or 0 to exit")
-    #     choice = input("=> ")
+        print("What would you like to do?")
+        print("Enter 1 to open the cat menu, 2 to open the owner menu, or 0 to close the program")
+        choice = input("=> ")
     
-        
-    #     if choice == '0':
-    #        break
-    #     else:
-    #         print("Invalid input!")
-    # x = updateCatMenu()
-    # print(x)
-    # a = cur.fetchall()
-
-    # print(a)
-
-
-    # cur.execute("SELECT * FROM CatsOwners;")
-    # a = cur.fetchall()
-
-    # print(a)
-
-
-
-    # cat = addCatMenu()
-    # print(cat)
-    # addCat(cat[0], cat[1])
-    # cur.execute("SELECT * FROM cats;")
-    # a = cur.fetchall()
-
-    # print(a)
+        if choice == '1':
+            catMainMenu()
+        elif choice == '1':
+            ownerMainMenu()
+        elif choice == '0':
+           break
+        else:
+            print("Invalid input!")
+   
