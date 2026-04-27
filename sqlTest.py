@@ -308,7 +308,7 @@ def deleteCatMenu(cat):
     choice = None
     while True:
         print("Enter 1 to confirm or 0 to cancel")
-        choice = input("=>")
+        choice = input("=> ")
 
         if choice in ('1', '0'):
             break
@@ -379,7 +379,7 @@ def catMainMenu():
     
     if choice == '1':
         cat = selectCatMenu()
-    elif choice == '2':
+    elif choice == '0':
             temp = addCatMenu()
         
             if temp:
@@ -597,7 +597,7 @@ def deleteOwnerMenu(owner):
     choice = None
     while True:
         print("Enter 1 to confirm or 0 to cancel")
-        choice = input("=>")
+        choice = input("=> ")
 
         if choice in ('1', '0'):
             break
@@ -655,7 +655,7 @@ def ownerMainMenu():
     
     if choice == '1':
         owner = selectOwnerMenu()
-    elif choice == '2':
+    elif choice == '0':
             temp = addOwnerMenu()
         
             if temp:
@@ -811,6 +811,7 @@ def viewStatsMenu():
     # Add some text for labels, title and custom x-axis tick labels, etc.
     ax.set_title("Cat's Weight in Pounds and Number of Meals")
     ax.set_xticks(x + width, cats)
+    plt.xticks(rotation= 360-45)
     ax.legend(loc='upper left', ncols=2)
 
 
