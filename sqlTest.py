@@ -66,7 +66,7 @@ def selectCatMenu():
 
 """
 Menu for creating a new cat.
-Returns: cat created and owner's ID.
+Returns: cat created and their owner.
 """
 def addCatMenu():
     cat_id = None
@@ -75,7 +75,7 @@ def addCatMenu():
     color = None
     breed = None
     weight = None
-    owner_id = None
+    owner = None
 
     while True:
         print("Enter the cat's name")
@@ -180,13 +180,13 @@ def addCatMenu():
             print("Invalid input!")
 
     if choice and choice != '0':
-        owner_id = choice
+        owner = choice
         
         
     if TESTING_MODE:
         cur.execute("SELECT cat_id FROM Cats ORDER BY cat_id DESC LIMIT 1;")
         cat_id = cur.fetchone()[0] + 1
-    return ((cat_id, name, birthdate, color, breed, weight), owner_id)
+    return ((cat_id, name, birthdate, color, breed, weight), owner)
 
 """
 Adds cat to database.
