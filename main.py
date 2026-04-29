@@ -258,7 +258,8 @@ def updateCatMenu(cat):
         choice2 = selectOwnerMenu()
 
         if choice2:
-            exists = cur.execute("SELECT * FROM CatsOwners where cat_id = ? and owner_id = ?", (cat[0], choice2[0]))
+            cur.execute("SELECT * FROM CatsOwners where cat_id = ? and owner_id = ?", (cat[0], choice2[0]))
+            exists = cur.fetchmany()
 
             if exists:
                 print("Owner already added!")
@@ -292,8 +293,8 @@ Arguments: cat, field being updated, value being updated.
 def updateCat(cat, field, value):
 
     if field == 'ownerAdd':
-        exists = cur.execute("SELECT * FROM CatsOwners where cat_id = ? and owner_id = ?", (cat[0], value[0]))
-
+        cur.execute("SELECT * FROM CatsOwners where cat_id = ? and owner_id = ?", (cat[0], value[0]))
+        exists = cur.fetchmany()
         if not exists:
             cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat[0], value[0]))
             conn.commit()
@@ -364,23 +365,27 @@ def catProfileMenu(cat):
     else:
         print("Missing Owner!")
     
-    print("Enter 1 to view meals or 0 to skip")
 
-    choice = None
-    while True:
-        choice = input("=> ")
-        
-        if choice in ('1', '0'):
-            break
-        else:
-            print("Invalid input!")
+    cur.execute("SELECT * FROM CatsFoods NATURAL JOIN Foods WHERE cat_id = ?;", (cat[0],))
+    meals = cur.fetchall()
+    
+    if meals:
+        print("Enter 1 to view meals or 0 to skip")
 
-    if choice == '1':
-        print("Meals:")
-        cur.execute("SELECT * FROM CatsFoods NATURAL JOIN Foods WHERE cat_id = ?;", (cat[0],))
-        meals = cur.fetchall()
-        for meal in meals:
-            print(f"       {meal[4]} {meal[3]} ({meal[1]}) on {meal[2]}")
+        choice = None
+        while True:
+            choice = input("=> ")
+            
+            if choice in ('1', '0'):
+                break
+            else:
+                print("Invalid input!")
+
+        if choice == '1':
+            print("Meals:")
+
+            for meal in meals:
+                print(f"       {meal[4]} {meal[3]} ({meal[1]}) on {meal[2]}")
 
 def catMainMenu():
     choice = None
@@ -432,6 +437,7 @@ def catMainMenu():
                     print(temp)
                 else:
                     deleteCat(temp)
+            break
         elif choice == '4':
             temp = feedCatMenu(cat)
 
@@ -736,6 +742,8 @@ def ownerMainMenu():
                     print(temp)
                 else:
                     deleteOwnerMenu(temp)
+            
+            break
         elif choice == '0':
             break
         else:
