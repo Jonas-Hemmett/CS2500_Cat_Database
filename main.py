@@ -341,12 +341,11 @@ def deleteCat(cat):
     cur.execute("DELETE FROM Cats WHERE cat_id = ?", (cat[0],))
     conn.commit()
 
-
 """
 Menu which displays a cat's info
 """
 def catProfileMenu(cat):
-    print(f"-{cat[1]} ({cat[0]})-")
+    print(f"- {cat[1]} ({cat[0]}) -")
     print(f"Birthdate: {cat[2]}")
     print(f"Color: {cat[3]}")
     print(f"Breed: {cat[4]}")
@@ -678,7 +677,7 @@ Shows owner info
 Arguments: Owner.
 """
 def ownerProfileMenu(owner):
-    print(f"-{owner[1]} {owner[0]}")
+    print(f"- {owner[1]} {owner[0]} -")
     print(f"Phone number: {owner[2][0]} ({owner[2][1:4]}) {owner[2][4:7]}-{owner[2][7:11]}")
     cur.execute("SELECT * FROM Cats NATURAL JOIN CatsOwners WHERE owner_id = ?;", (owner[0],))
     cats = cur.fetchall()
