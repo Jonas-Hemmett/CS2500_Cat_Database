@@ -7,7 +7,7 @@ from datetime import datetime
 DB_PATH = "catDatabase"
 
 # Enabling debug mode prevents changes to the database and prints function returns.
-TESTING_MODE = True
+TESTING_MODE = False
 
 """
 Opens the database
@@ -370,23 +370,14 @@ def catProfileMenu(cat):
     cur.execute("SELECT * FROM CatsFoods NATURAL JOIN Foods WHERE cat_id = ?;", (cat[0],))
     meals = cur.fetchall()
     
-    if meals:
-        print("Enter 1 to view meals or 0 to skip")
 
-        choice = None
-        while True:
-            choice = input("=> ")
-            
-            if choice in ('1', '0'):
-                break
-            else:
-                print("Invalid input!")
+    if len(meals) == 1:
+        print(f"Meal: {meals[0][3]}, {meals[0][4]} ({meals[0][1]}) on {meals[0][2]} ")
+    elif len(meals) > 1:
+        print("Meals:")
 
-        if choice == '1':
-            print("Meals:")
-
-            for meal in meals:
-                print(f"       {meal[4]} {meal[3]} ({meal[1]}) on {meal[2]}")
+        for meal in meals:
+            print(f"       {meal[3]}, {meal[4]} ({meal[1]}) on {meal[2]}")
 
 def catMainMenu():
     choice = None
@@ -584,7 +575,7 @@ def updateOwnerMenu(owner):
 
     choice = None
     choice2 = None
-    while choice not in ('1', '2', '3', '4', '0'):
+    while choice not in ('1', '2', '0'):
         choice = input("=> ")
     
     if choice == '1':
@@ -621,6 +612,7 @@ def updateOwnerMenu(owner):
                 break
             else:
                 print("Invalid input!")
+        
     elif choice == '0':
         return
 
@@ -717,7 +709,7 @@ def ownerMainMenu():
                     print(temp)
                 else:
                     owner = addOwner(temp)
-    
+
     if not owner:
         return
 
@@ -759,7 +751,7 @@ def viewFoodMenu():
     results = cur.fetchall()
 
     for result in results:
-        print(f"{result[1]}, ({result[0]})")
+        print(f"                 {result[1]}, {result[2]} ({result[0]})")
 
 """
 Menu for selecting cat food.
@@ -772,11 +764,11 @@ def selectFoodMenu():
         if onlyID:
             print("Enter the food's ID")
         else:
-            print("Enter the foods name, ID, or 0 to exit")
+            print("Enter the food's name, ID, or 0 to exit")
         choice = input("=> ")
 
         if choice == '0':
-            return
+            return 
         try:
             choice = int(choice)
         except:
@@ -813,6 +805,9 @@ Input
 def feedCatMenu(cat):
     viewFoodMenu()
     food = selectFoodMenu()
+
+    if not food:
+        return
     
     while True:
         print("Enter the date of the meal, or 0 to use today's date")
