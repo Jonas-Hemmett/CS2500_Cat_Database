@@ -7,7 +7,7 @@ from datetime import datetime
 DB_PATH = "catDatabase"
 
 # Enabling debug mode prevents changes to the database and prints function returns.
-TESTING_MODE = False
+TESTING_MODE = True
 
 """
 Opens the database
@@ -277,7 +277,7 @@ def updateCatMenu(cat):
             choice = 'ownerRemove'
             choice2 = selectOwnerMenu()
         else:
-            print("Atleast 1 owner is required!")
+            print("Owner can't be removed, at least 1 owner is required!")
             return
     elif choice == '0':
         return
@@ -353,6 +353,9 @@ def catProfileMenu(cat):
     cur.execute("SELECT * FROM Owners JOIN CatsOwners ON Owners.owner_id = CatsOwners.owner_id WHERE CatsOwners.cat_id = ?;", (cat[0],))
     owners = cur.fetchall()
     
+    if TESTING_MODE:
+        print("Owner's may be missing when TESTING_MODE is enabled.")
+
     if len(owners) > 1:
         print("Owners:")
         for owner in owners:
@@ -360,7 +363,6 @@ def catProfileMenu(cat):
         
     elif len(owners) == 1:
         print(f"Owner: {owners[0][1]} ({owners[0][0]})")
-    
     else:
         print("Missing Owner!")
     
