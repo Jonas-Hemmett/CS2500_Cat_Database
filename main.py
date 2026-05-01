@@ -627,6 +627,8 @@ Arguments: Owner being updated, value being updated, Field being updated.
 def updateOwner(owner, field, value):
     cur.execute(f"UPDATE Owners SET {field} = ? WHERE Owners.owner_id = ?;", (value, owner[0]))
     conn.commit()
+    cur.execute("SELECT * FROM Owners WHERE owner_id = ?", (owner[0],))
+    return cur.fetchone()
 
 """
 Menu for deleting an owner.
@@ -727,7 +729,7 @@ def ownerMainMenu():
                 if TESTING_MODE:
                     print(temp)
                 else:
-                    updateOwner(temp[0], temp[1], temp[2])
+                    owner = updateOwner(temp[0], temp[1], temp[2])
         elif choice == '3':
             temp = deleteOwnerMenu(owner)
             
