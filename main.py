@@ -193,11 +193,11 @@ Adds cat to database.
 Arguments: Cat and owner
 Returns: Cat added.
 """
-def addCat(cat, owner):
+def addCat(cat, owner_id):
     cur.execute("INSERT INTO Cats (name, birthdate, color, breed, weight) VALUES(?, ?, ?, ?, ?)", cat[1:])
     cur.execute("SELECT cat_id FROM Cats ORDER BY cat_id DESC LIMIT 1;")
     cat_id = cur.fetchone()[0]
-    cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat_id, owner[0]))
+    cur.execute("INSERT INTO CatsOwners VALUES(?, ?)", (cat_id, owner_id))
     cur.execute("SELECT * FROM Cats WHERE cat_id = ?", (cat_id,))
     cat = cur.fetchone()
     conn.commit()
@@ -309,7 +309,8 @@ def updateCat(cat, field, value):
     else:
         cur.execute(f"UPDATE Cats SET {field} = ? WHERE Cats.cat_id = ?;", (value, cat[0]))
         conn.commit()
-        
+    cur.execute("SELECT * FROM Cats WHERE cat_id =?", (cat[0],))
+    return cur.fetchone()
 """
 Menu for deleting a cat.
 Arguments: Cat.
@@ -420,7 +421,7 @@ def catMainMenu():
                 if TESTING_MODE:
                     print(temp)
                 else:
-                    updateCat(temp[0], temp[1], temp[2])
+                    cat = updateCat(temp[0], temp[1], temp[2])
         elif choice == '3':
             temp = deleteCatMenu(cat)
 
