@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from datetime import datetime
+from shopping_list import update_item_stock
 
 DB_PATH = "catDatabase"
 
