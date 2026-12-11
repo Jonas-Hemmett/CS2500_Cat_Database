@@ -34,6 +34,7 @@ def selectCatMenu():
         else:
             print("Enter the owner's name, cat's name, cat's ID, or 0 to exit")
         choice = input("=> ")
+        sleep(SHORT_PAWS)
 
         if choice == '0':
             return
@@ -92,6 +93,7 @@ def addCatMenu():
     while True:
         print("Enter the cat's birthdate, or 0 to skip")
         choice = input("=> ")
+        sleep(SHORT_PAWS)
         
         if choice == '0':
             break
@@ -110,6 +112,7 @@ def addCatMenu():
     while True:
         print("Enter the cat's color, or 0 to skip")
         choice = input("=> ")
+        sleep(SHORT_PAWS)
 
         if choice == '0':
             break
@@ -123,6 +126,7 @@ def addCatMenu():
     while True:
         print("Enter the cat's breed, or 0 to skip")
         choice = input("=> ")
+        sleep(SHORT_PAWS)
 
         if choice == '0':
             break
@@ -137,7 +141,7 @@ def addCatMenu():
     while True:
         print("Enter the cat's weight, or 0 to skip")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice == '0':
             break
         try:
@@ -155,7 +159,7 @@ def addCatMenu():
     while True:
         print("Enter 1 to assign an existing owner, or 0 to add a new owner to the database")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice == '1':
             choice = selectOwnerMenu()
 
@@ -218,14 +222,14 @@ def updateCatMenu(cat):
     choice2 = None
     while choice not in ('1', '2', '3', '4', '0'):
         choice = input("=> ")
-    
+        sleep(SHORT_PAWS)
     if choice == '1':
         choice = 'name'
 
         while True:
             print("Enter the cat's name")
             choice2 = input("=> ")
-
+            sleep(SHORT_PAWS)
             if choice2.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
                 break
             else:
@@ -238,7 +242,7 @@ def updateCatMenu(cat):
         while True:
             print("Enter the cat's weight, or 0 to leave blank")
             choice2 = input("=> ")
-
+            sleep(SHORT_PAWS)
             if choice2 == '0':
                 break
 
@@ -323,7 +327,7 @@ def deleteCatMenu(cat):
     while True:
         print("Enter 1 to confirm or 0 to cancel")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice in ('1', '0'):
             break
         else:
@@ -388,7 +392,7 @@ def catMainMenu():
     while True:
         print("Enter 1 for an existing cat, or 0 to add a new cat to the database")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice in ('1', '0'):
             break
         else:
@@ -412,7 +416,7 @@ def catMainMenu():
     while True:
         print("Enter 1 view profile, 2 to update info, 3 to delete, 4 to feed the cat, or 0 to exit")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice == '1':
             catProfileMenu(cat)
 
@@ -459,7 +463,7 @@ def selectOwnerMenu():
             print("Enter the owner's name, ID, or 0 to exit")
         
         choice = input("=> ")
-        
+        sleep(SHORT_PAWS)
         if choice == '0':
             break
         try:
@@ -505,7 +509,7 @@ def addOwnerMenu():
     while True:
         print("Enter the owner's first name")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice.replace("-", "").replace("'", "").isalpha() and len(choice) <= 20:
             break
         else:
@@ -516,7 +520,7 @@ def addOwnerMenu():
     while True:
         print("Enter the owner's last name")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice.replace("-", "").replace("'", "").isalpha() and len(choice) <= 20:
             break
         else:
@@ -527,7 +531,7 @@ def addOwnerMenu():
     while True:
         print("Enter the owner's phone number")
         choice = input("=> ")
-        
+        sleep(SHORT_PAWS)
         choice = choice.replace("-", "").replace("'", "").replace("(", "").replace(")","")
         
         if not choice.isnumeric():
@@ -580,14 +584,14 @@ def updateOwnerMenu(owner):
     choice2 = None
     while choice not in ('1', '2', '0'):
         choice = input("=> ")
-    
+        sleep(SHORT_PAWS)
     if choice == '1':
         choice = 'name'
 
         while True:
             print("Enter the owners's name")
             choice2 = input("=> ")
-
+            sleep(SHORT_PAWS)
             if choice2.replace("-", "").replace("'", "").replace(" ", "").isalpha() and len(choice) <= 20:
                 break
             else:
@@ -597,7 +601,7 @@ def updateOwnerMenu(owner):
         while True:
             print("Enter the owner's phone number")
             choice2 = input("=> ")
-            
+            sleep(SHORT_PAWS)
             choice2 = choice2.replace("-", "").replace("'", "").replace("(", "").replace(")","")
             
             if not choice2.isnumeric():
@@ -642,7 +646,7 @@ def deleteOwnerMenu(owner):
     while True:
         print("Enter 1 to confirm or 0 to cancel")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice in ('1', '0'):
             break
         else:
@@ -721,7 +725,7 @@ def ownerMainMenu():
     while True:
         print("Enter 1 view profile, 2 to update info, 3 to delete, or 0 to exit")
         choice = input("=> ")
-
+        sleep(SHORT_PAWS)
         if choice == '1':
             ownerProfileMenu(owner)
         elif choice == '2':
