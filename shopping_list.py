@@ -1,7 +1,7 @@
 import csv
 
 
-def get_list():
+def getList():
     foods = {}
     with open("Foods.csv", mode="r", newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
@@ -18,6 +18,11 @@ def get_list():
 
             foods[food_id]["quantity"] += 1
 
-    print(foods)
+    print("-- Shopping List --")
+    if not foods:
+        print("Your shopping list is empty!")
+    for f in foods:
+        print(f"{foods[f]["name"]} ({f}) - {foods[f]["quantity"]}")
 
-
+if __name__ == "__main__":
+    getList()

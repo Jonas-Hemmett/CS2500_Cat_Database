@@ -3,8 +3,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from datetime import datetime
-from shopping_list import update_item_stock
-
+from shopping_list import getList
+from time import sleep
+SHORT_PAWS = 0.15
 DB_PATH = "catDatabase"
 
 # Enabling debug mode prevents changes to the database and prints function returns.
@@ -893,17 +894,26 @@ if __name__ == "__main__":
 
     while True:
         print("What would you like to do?")
-        print("Enter 1 to open the cat menu, 2 to open the owner menu, 3 to view cat statistics, or 0 to close the program")
+        print("Enter 1 to open the cat menu, 2 to open the owner menu, 3 to view cat statistics, 4 to view a shopping list, or 0 to close the program")
         choice = input("=> ")
-    
-        if choice == '1':
-            catMainMenu()
-        elif choice == '2':
-            ownerMainMenu()
-        elif choice == '3':
-            viewStatsMenu()
-        elif choice == '0':
-           break
-        else:
-            print("Invalid input!")
+
+        match choice:
+            case "1":
+                catMainMenu()
+                sleep(SHORT_PAWS)
+            case "2":
+                ownerMainMenu()
+                sleep(SHORT_PAWS)
+            case "3":
+                viewStatsMenu()
+                sleep(SHORT_PAWS)
+            case "4":
+                getList()
+                sleep(SHORT_PAWS)
+                print()
+            case '0':
+                break
+            case _:
+                print("Invalid input!")
+                sleep(SHORT_PAWS)
    
